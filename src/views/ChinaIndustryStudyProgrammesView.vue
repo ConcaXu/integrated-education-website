@@ -23,6 +23,26 @@
               : "高管产业考察 · 技术标杆学习 · 商务交流 · 文化体验"
           }}
         </p>
+        <!-- 关联项目入口 -->
+        <div class="industry-hero__actions">
+          <router-link class="industry-hero__action" to="/china-unlocked">
+            {{
+              isEnglish
+                ? "China Students Immersion Programmes"
+                : "中国学生研学项目"
+            }}
+          </router-link>
+          <router-link
+            class="industry-hero__action"
+            to="/singapore-future-learning-series"
+          >
+            {{
+              isEnglish
+                ? "Singapore Students Immersion Programmes"
+                : "新加坡学生研学项目"
+            }}
+          </router-link>
+        </div>
       </div>
     </section>
     <main>
@@ -984,7 +1004,7 @@ const industryLeadersOf = (
   white-space: nowrap;
   text-shadow: 0 6px 28px rgba(4, 18, 32, 0.45);
 }
-.industry-hero p:last-child {
+.industry-hero p:last-of-type {
   max-width: none;
   margin: 0;
   color: #d7e6f1;
@@ -993,6 +1013,46 @@ const industryLeadersOf = (
   line-height: 1.7;
   letter-spacing: .06em;
   white-space: nowrap;
+}
+/* 首屏关联项目橙色按钮（与另两个系列页同一套视觉） */
+.industry-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+  max-width: 560px;
+}
+.industry-hero__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 210px;
+  min-height: 44px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #ff8147;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  box-shadow: 0 12px 23px rgba(255, 129, 71, 0.26);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.industry-hero__action:hover {
+  background: #ee6c33;
+  transform: translateY(-2px);
+  box-shadow: 0 15px 26px rgba(255, 129, 71, 0.34);
+}
+.industry-hero__action:active {
+  transform: translateY(0);
+}
+.industry-hero__action:focus-visible {
+  outline: 3px solid #ffbd9e;
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 .industry-intro {
   display: grid;
@@ -1577,6 +1637,13 @@ const industryLeadersOf = (
     min-height: 440px;
     padding: 105px 0 58px;
   }
+  .industry-hero__actions {
+    margin-top: 22px;
+  }
+  .industry-hero__action {
+    flex: 1 1 100%;
+    padding: 13px 20px;
+  }
   .industry-intro {
     grid-template-columns: 1fr;
     gap: 36px;
@@ -1647,7 +1714,7 @@ const industryLeadersOf = (
     padding: 16px;
   }
   .industry-hero h1,
-  .industry-hero p:last-child,
+  .industry-hero p:last-of-type,
   .industry-intro h2,
   .section-heading h2,
   .section-heading > p,

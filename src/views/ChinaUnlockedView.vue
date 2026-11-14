@@ -36,6 +36,27 @@
                 : "适合中三至中四学生、初级学院学生、直通车课程（Integrated Programme）学生、学生领袖及特选学校（Special Assistant Plan）学生"
             }}</span>
           </div>
+          <!-- 关联项目入口 -->
+          <div class="cu-hero__actions">
+            <router-link
+              class="cu-hero__action"
+              to="/singapore-future-learning-series"
+            >
+              <span class="cu-hero__action-text">{{
+                isEn
+                  ? "Singapore Students Immersion Programmes"
+                  : "新加坡学生研学项目"
+              }}</span>
+            </router-link>
+            <router-link
+              class="cu-hero__action"
+              to="/china-industry-study-programmes"
+            >
+              <span class="cu-hero__action-text">{{
+                isEn ? "China Industry Study Programmes" : "中国产业考察项目"
+              }}</span>
+            </router-link>
+          </div>
         </div>
         <div class="cu-hero__visual">
           <img
@@ -67,8 +88,8 @@
           }}</p>
           <p>{{
             isEn
-              ? "CHINA UNLOCKED – International Youth Discovery Series 2026–2030 brings learning to life through five immersive educational journeys across selected Chinese cities."
-              : "CHINA UNLOCKED — 国际青少年中国探索系列（2026–2030） 通过五大特色主题，带领学生走进中国不同城市，开展沉浸式、体验式及跨文化学习。"
+              ? "CHINA UNLOCKED – International Youth Discovery Series brings learning to life through five immersive educational journeys across selected Chinese cities."
+              : "CHINA UNLOCKED — 国际青少年中国探索系列 通过五大特色主题，带领学生走进中国不同城市，开展沉浸式、体验式及跨文化学习。"
           }}</p>
           <p>{{
             isEn
@@ -85,7 +106,7 @@
     </section>
 
     <!-- 02 五大主题 -->
-    <section class="cu-themes">
+    <section id="theme-menu" class="cu-themes">
       <div class="cu-shell">
         <div class="cu-label">
           02 / {{ isEn ? "FIVE THEMES" : "五大主题" }}
@@ -98,7 +119,7 @@
           }}
         </h2>
         <div class="cu-table-wrap">
-          <table class="cu-table">
+          <table class="cu-table cu-table--menu">
             <thead>
               <tr>
                 <th>{{ isEn ? "No." : "编号" }}</th>
@@ -109,7 +130,21 @@
               </tr>
             </thead>
             <tbody>
-              <tr v-for="c in camps" :key="c.no">
+              <tr
+                v-for="c in camps"
+                :key="c.no"
+                class="cu-row-link"
+                tabindex="0"
+                role="link"
+                :aria-label="
+                  isEn
+                    ? `Jump to Camp ${c.no}: ${c.brandEn}`
+                    : `跳转到营队 ${c.no}：${c.brandZh}`
+                "
+                @click="goToCamp(c.no)"
+                @keydown.enter.prevent="goToCamp(c.no)"
+                @keydown.space.prevent="goToCamp(c.no)"
+              >
                 <td class="cu-table__no">{{ c.no }}</td>
                 <td>
                   <strong class="cu-table__brand">{{ c.brandEn }}</strong>
@@ -150,6 +185,12 @@
             <p class="cu-card__desc">{{ L(e.zhDesc, e.enDesc) }}</p>
           </article>
         </div>
+        <div class="cu-back">
+          <button type="button" class="back-to-menu" @click="backToThemeMenu">
+            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
+            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -183,6 +224,12 @@
               : "所有企业、大学、机构及其他参访活动均须视乎开放安排、接待能力、项目日期及最终确认情况而定。实际行程可能因交通、场地及运营安排而作出调整。"
           }}
         </p>
+        <div class="cu-back">
+          <button type="button" class="back-to-menu" @click="backToThemeMenu">
+            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
+            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -230,6 +277,7 @@
     <section
       v-for="(c, idx) in camps"
       :key="c.brandEn"
+      :id="`camp-${c.no}`"
       class="cu-camp"
       :class="{ 'cu-camp--alt': idx % 2 === 1 }"
     >
@@ -329,6 +377,13 @@
           <p class="cu-camp__closeslogan">{{ L(c.closeSloganZh, c.closeSloganEn) }}</p>
           <p class="cu-note cu-note--dark">{{ L(c.closeNoteZh, c.closeNoteEn) }}</p>
         </footer>
+
+        <div class="cu-back">
+          <button type="button" class="back-to-menu" @click="backToThemeMenu">
+            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
+            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -418,6 +473,29 @@ import campCultureQuest from "@/assets/china-unlocked-images/camp-culture-quest.
 const { lang } = useI18n();
 const isEn = computed(() => lang.value === "en");
 const L = (zh: string, en: string) => (isEn.value ? en : zh);
+
+/**
+ * 平滑滚动到锚点。
+ * 图片为 lazy 加载，未加载时高度为 0，滚动过程中布局会被撑开使落点偏移，
+ * 因此给图片预留宽高比（见样式）并在滚动结束后校正一次落点。
+ */
+const scrollToAnchor = (id: string) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.history.replaceState(null, "", `#${id}`);
+  window.setTimeout(() => {
+    if (Math.abs(el.getBoundingClientRect().top - 24) > 6) {
+      el.scrollIntoView({ behavior: "auto", block: "start" });
+    }
+  }, 700);
+};
+
+/** 菜单行 → 对应营队板块 */
+const goToCamp = (no: string) => scrollToAnchor(`camp-${no}`);
+
+/** 各板块底部「返回顶部」→ 五大主题菜单表 */
+const backToThemeMenu = () => scrollToAnchor("theme-menu");
 
 const images = { hero: heroImage };
 
@@ -1585,6 +1663,14 @@ const camps = [
   --cu-muted: #5c6b7a;
   --cu-line: #e3e8ee;
   --cu-bg: #f7f9fb;
+  /* 主题活力度色板：按 EDUCATE / EXPERIENCE / EXPLORE / EXCHANGE 及六宫格循环 */
+  --c-blue: #168fe5;
+  --c-indigo: #4a56c9;
+  --c-violet: #7b5cf0;
+  --c-teal: #0fa08f;
+  --c-amber: #ef9a1b;
+  --c-rose: #d6355f;
+  --c-green: #2f9e5f;
   color: var(--cu-ink);
   background: #fff;
   font-family: inherit;
@@ -1597,25 +1683,48 @@ const camps = [
 }
 
 .cu-label {
-  font-size: 12px;
-  letter-spacing: 0.22em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--cu-red);
-  font-weight: 700;
-  margin-bottom: 14px;
+  color: #fff;
+  font-weight: 800;
+  padding: 7px 15px;
+  border-radius: 999px;
+  background: linear-gradient(115deg, #c8102e 0%, #d6355f 58%, #ef9a1b 100%);
+  box-shadow: 0 10px 22px rgba(200, 16, 46, 0.22);
+  margin-bottom: 16px;
 }
 
 .cu-h2 {
+  position: relative;
   font-size: clamp(24px, 3.4vw, 38px);
   line-height: 1.25;
-  margin: 0 0 22px;
+  margin: 0 0 26px;
+  padding-bottom: 16px;
   color: var(--cu-navy);
   letter-spacing: 0.01em;
+}
+.cu-h2::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 72px;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c8102e 0%, #ef9a1b 55%, #168fe5 100%);
 }
 
 /* Hero */
 .cu-hero {
-  background: linear-gradient(135deg, #0b1f3a 0%, #12294c 55%, #1a3560 100%);
+  position: relative;
+  background:
+    radial-gradient(760px 420px at 88% 12%, rgba(239, 154, 27, 0.26) 0%, transparent 62%),
+    radial-gradient(620px 380px at 4% 92%, rgba(123, 92, 240, 0.34) 0%, transparent 60%),
+    linear-gradient(135deg, #0b1f3a 0%, #12294c 55%, #1a3560 100%);
   color: #fff;
   overflow: hidden;
 }
@@ -1682,8 +1791,49 @@ const camps = [
   padding: 10px 16px;
   max-width: 560px;
 }
+/* 首屏关联项目橙色按钮（并排，与新加坡系列页 CTA 同一套视觉） */
+.cu-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+  max-width: 560px;
+}
+.cu-hero__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 210px;
+  min-height: 44px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #ff8147;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 12px 23px rgba(255, 129, 71, 0.26);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.cu-hero__action:hover {
+  background: #ee6c33;
+  transform: translateY(-2px);
+  box-shadow: 0 15px 26px rgba(255, 129, 71, 0.34);
+}
+.cu-hero__action:active {
+  transform: translateY(0);
+}
+.cu-hero__action:focus-visible {
+  outline: 3px solid #ffbd9e;
+  outline-offset: 3px;
+}
 .cu-hero__visual img {
   width: 100%;
+  height: auto;
+  aspect-ratio: 1536 / 910;
+  object-fit: cover;
   border-radius: 18px;
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
   display: block;
@@ -1692,7 +1842,9 @@ const camps = [
 /* 引言 */
 .cu-intro {
   padding: 84px 0 70px;
-  background: #fff;
+  background:
+    radial-gradient(720px 340px at 92% 0%, rgba(22, 143, 229, 0.13) 0%, transparent 62%),
+    linear-gradient(180deg, #ffffff 0%, #f4faff 100%);
 }
 .cu-intro__paras {
   max-width: 860px;
@@ -1701,20 +1853,35 @@ const camps = [
 }
 .cu-intro__paras p {
   margin: 0;
+  padding-left: 18px;
+  border-left: 3px solid rgba(22, 143, 229, 0.35);
   font-size: 16px;
   line-height: 1.9;
   color: var(--cu-ink);
+}
+.cu-intro__paras p:nth-child(2) {
+  border-left-color: rgba(123, 92, 240, 0.4);
+}
+.cu-intro__paras p:nth-child(3) {
+  border-left-color: rgba(15, 160, 143, 0.42);
+}
+.cu-intro__paras p:nth-child(4) {
+  border-left-color: rgba(239, 154, 27, 0.45);
 }
 
 /* 主题表 */
 .cu-themes {
   padding: 70px 0;
-  background: var(--cu-bg);
+  background:
+    radial-gradient(700px 360px at 6% 4%, rgba(74, 86, 201, 0.12) 0%, transparent 62%),
+    linear-gradient(180deg, #eef5ff 0%, #f9fbff 52%, #fff6ec 100%);
+  scroll-margin-top: 24px;
 }
 .cu-table-wrap {
   overflow-x: auto;
-  border-radius: 14px;
-  box-shadow: 0 10px 30px rgba(11, 31, 58, 0.08);
+  border-radius: 16px;
+  border: 1px solid rgba(22, 143, 229, 0.16);
+  box-shadow: 0 20px 44px rgba(11, 31, 58, 0.12);
   background: #fff;
 }
 .cu-table {
@@ -1732,19 +1899,124 @@ const camps = [
   vertical-align: top;
 }
 .cu-table thead th {
-  background: var(--cu-navy);
+  background: linear-gradient(125deg, #0b1f3a 0%, #1b3f6e 48%, #3b2f7a 100%);
   color: #fff;
   font-weight: 600;
   letter-spacing: 0.04em;
   white-space: nowrap;
+  border-bottom: 3px solid rgba(200, 16, 46, 0.85);
+}
+.cu-table tbody tr {
+  background: var(--row-bg, #fff);
+  transition: background 0.2s ease;
+}
+/* 行配色循环：蓝 / 紫 / 青 / 琥珀 / 玫红 */
+.cu-table tbody tr:nth-child(5n + 1) {
+  --row-accent: #168fe5;
+  --row-col: #e8f4ff;
+  --row-bg: #f9fcff;
+}
+.cu-table tbody tr:nth-child(5n + 2) {
+  --row-accent: #7b5cf0;
+  --row-col: #efeaff;
+  --row-bg: #fbfaff;
+}
+.cu-table tbody tr:nth-child(5n + 3) {
+  --row-accent: #0fa08f;
+  --row-col: #e4f8f4;
+  --row-bg: #f8fefc;
+}
+.cu-table tbody tr:nth-child(5n + 4) {
+  --row-accent: #c07a0a;
+  --row-col: #fdf0d8;
+  --row-bg: #fffdf7;
+}
+.cu-table tbody tr:nth-child(5n + 5) {
+  --row-accent: #d6355f;
+  --row-col: #ffe9ef;
+  --row-bg: #fffafb;
+}
+.cu-table tbody tr:hover {
+  background: var(--row-col);
+}
+
+/* 五大主题表：整行可点击，跳转到下方对应营队 */
+.cu-table--menu tbody tr.cu-row-link {
+  cursor: pointer;
+}
+.cu-table--menu tbody tr.cu-row-link:hover,
+.cu-table--menu tbody tr.cu-row-link:focus-visible {
+  background: var(--row-col);
+  outline: none;
+}
+.cu-table--menu tbody tr.cu-row-link:focus-visible {
+  outline: 2px solid var(--row-accent, var(--cu-red));
+  outline-offset: -2px;
+}
+.cu-table--menu tbody tr.cu-row-link .cu-table__no::after {
+  content: "→";
+  display: inline-block;
+  margin-left: 6px;
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.cu-table--menu tbody tr.cu-row-link:hover .cu-table__no::after,
+.cu-table--menu tbody tr.cu-row-link:focus-visible .cu-table__no::after {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+/* 各板块底部「返回顶部」按钮 */
+.cu-back {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(28px, 4vw, 44px);
+}
+.back-to-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border: none;
+  border-radius: 999px;
+  background: #ed6d32;
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(237, 109, 50, 0.32);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+.back-to-menu:hover {
+  background: #c84f1d;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(200, 79, 29, 0.34);
+}
+.back-to-menu:active {
+  transform: translateY(0);
+}
+.back-to-menu:focus-visible {
+  outline: 3px solid rgba(237, 109, 50, 0.45);
+  outline-offset: 3px;
+}
+.back-to-menu__arrow {
+  font-size: 16px;
+  line-height: 1;
 }
 .cu-table tbody tr:last-child td {
   border-bottom: none;
 }
 .cu-table__no {
   font-weight: 800;
-  color: var(--cu-red);
   white-space: nowrap;
+  background: var(--row-col, #fdeef2);
+  color: var(--row-accent, var(--cu-red));
+  letter-spacing: 0.02em;
 }
 .cu-table__brand {
   display: block;
@@ -1764,13 +2036,16 @@ const camps = [
 /* 4E */
 .cu-foure {
   padding: 70px 0;
-  background: #fff;
+  background:
+    radial-gradient(680px 340px at 96% 6%, rgba(239, 154, 27, 0.16) 0%, transparent 60%),
+    radial-gradient(560px 320px at 0% 96%, rgba(123, 92, 240, 0.12) 0%, transparent 62%),
+    linear-gradient(180deg, #fff9f1 0%, #fdf8ff 55%, #f4fbf8 100%);
 }
 .cu-foure__sub {
   text-align: center;
   letter-spacing: 0.3em;
-  font-weight: 700;
-  color: var(--cu-navy);
+  font-weight: 800;
+  color: var(--c-indigo);
   margin: -6px 0 30px;
   font-size: 15px;
 }
@@ -1788,18 +2063,70 @@ const camps = [
   grid-template-columns: repeat(2, 1fr);
 }
 .cu-card {
+  position: relative;
+  overflow: hidden;
   background: #fff;
   border: 1px solid var(--cu-line);
   border-radius: 16px;
   padding: 22px 22px 20px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 .cu-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 18px 40px rgba(11, 31, 58, 0.1);
+  box-shadow: 0 20px 44px rgba(11, 31, 58, 0.14);
+  border-color: var(--accent, var(--cu-line));
 }
 .cu-card--fourE {
-  background: linear-gradient(180deg, #fff 0%, var(--cu-bg) 100%);
+  background: linear-gradient(180deg, #ffffff 0%, var(--tint, #f7f9fb) 100%);
+}
+/* 卡片配色循环：顶部色带 + 淡彩底 + 边框，随网格内序号轮换 */
+.cu-grid > .cu-card {
+  background: linear-gradient(180deg, #ffffff 0%, var(--tint, #f7f9fb) 100%);
+  border-color: var(--edge, var(--cu-line));
+  box-shadow: 0 12px 26px rgba(11, 31, 58, 0.07);
+}
+.cu-grid > .cu-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: var(--accent, var(--c-blue));
+}
+.cu-grid > .cu-card:nth-child(6n + 1) {
+  --accent: #168fe5;
+  --tint: #eef7ff;
+  --edge: #d6eafb;
+  --tag: #12679f;
+}
+.cu-grid > .cu-card:nth-child(6n + 2) {
+  --accent: #7b5cf0;
+  --tint: #f2eeff;
+  --edge: #e0d9ff;
+  --tag: #5643c4;
+}
+.cu-grid > .cu-card:nth-child(6n + 3) {
+  --accent: #0fa08f;
+  --tint: #e9faf6;
+  --edge: #cfeee7;
+  --tag: #0b7a6f;
+}
+.cu-grid > .cu-card:nth-child(6n + 4) {
+  --accent: #ef9a1b;
+  --tint: #fff6e6;
+  --edge: #f9e2bd;
+  --tag: #9c6208;
+}
+.cu-grid > .cu-card:nth-child(6n + 5) {
+  --accent: #d6355f;
+  --tint: #fff0f4;
+  --edge: #f8d5df;
+  --tag: #ab2146;
+}
+.cu-grid > .cu-card:nth-child(6n + 6) {
+  --accent: #2f9e5f;
+  --tint: #eefaef;
+  --edge: #d2ebda;
+  --tag: #23784a;
 }
 .cu-card h3 {
   margin: 0 0 10px;
@@ -1811,7 +2138,7 @@ const camps = [
   flex-wrap: wrap;
 }
 .cu-card__key {
-  color: var(--cu-red);
+  color: var(--tag, var(--cu-red));
   font-weight: 800;
   letter-spacing: 0.06em;
 }
@@ -1819,8 +2146,8 @@ const camps = [
   margin: 0 0 8px;
   font-size: 12.5px;
   letter-spacing: 0.02em;
-  color: var(--cu-gold);
-  font-weight: 600;
+  color: var(--tag, #94620d);
+  font-weight: 700;
 }
 .cu-card__desc {
   margin: 0;
@@ -1832,7 +2159,9 @@ const camps = [
 /* 真实中国 */
 .cu-real {
   padding: 70px 0 56px;
-  background: var(--cu-bg);
+  background:
+    radial-gradient(660px 340px at 8% 0%, rgba(15, 160, 143, 0.15) 0%, transparent 62%),
+    linear-gradient(180deg, #eefaf7 0%, #f5faff 58%, #ffffff 100%);
 }
 .cu-note {
   margin: 26px 0 0;
@@ -1844,10 +2173,14 @@ const camps = [
 
 /* 旅程横幅 */
 .cu-journey {
+  position: relative;
   padding: 64px 0;
-  background: linear-gradient(120deg, var(--cu-red) 0%, #a30d24 100%);
+  background:
+    radial-gradient(620px 300px at 88% 10%, rgba(255, 214, 102, 0.34) 0%, transparent 62%),
+    linear-gradient(115deg, #6d0b1e 0%, #b30e29 42%, #cf2f57 68%, #dd7a14 100%);
   color: #fff;
   text-align: center;
+  overflow: hidden;
 }
 .cu-journey h2 {
   margin: 0 0 18px;
@@ -1855,19 +2188,19 @@ const camps = [
 }
 .cu-journey__path {
   font-size: clamp(14px, 1.8vw, 18px);
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: 0.06em;
   margin: 0 0 10px;
 }
 .cu-journey__steps {
   font-size: 15px;
-  opacity: 0.92;
+  opacity: 0.95;
   margin: 0 0 8px;
 }
 .cu-journey__meta {
   font-size: 13px;
   letter-spacing: 0.18em;
-  opacity: 0.85;
+  opacity: 0.9;
   margin: 0 0 26px;
 }
 .cu-journey__brand {
@@ -1875,20 +2208,33 @@ const camps = [
   font-weight: 800;
   letter-spacing: 0.12em;
   margin: 0 0 6px;
+  color: #ffe6a8;
 }
 .cu-journey__slogan {
   font-size: 14px;
-  opacity: 0.85;
+  opacity: 0.92;
   margin: 0;
 }
 
 /* 营队 */
 .cu-camp {
+  position: relative;
   padding: 80px 0;
   background: #fff;
+  scroll-margin-top: 24px;
+}
+.cu-camp::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 5px;
+  background: linear-gradient(90deg, #168fe5 0%, #7b5cf0 32%, #d6355f 64%, #ef9a1b 100%);
+  opacity: 0.9;
 }
 .cu-camp--alt {
-  background: var(--cu-bg);
+  background:
+    radial-gradient(720px 320px at 100% 0%, rgba(123, 92, 240, 0.1) 0%, transparent 62%),
+    linear-gradient(180deg, #f5f9ff 0%, #fbf7ff 100%);
 }
 .cu-camp__head {
   margin-bottom: 30px;
@@ -1908,22 +2254,39 @@ const camps = [
   letter-spacing: 0.2em;
 }
 .cu-camp__theme {
+  display: inline-block;
   margin: 14px 0 0;
-  font-size: 15.5px;
-  color: var(--cu-ink);
-  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: #12679f;
+  background: rgba(22, 143, 229, 0.12);
+  border: 1px solid rgba(22, 143, 229, 0.24);
+  font-weight: 700;
 }
 .cu-camp__duration {
-  margin: 4px 0 0;
+  margin: 8px 0 0;
   font-size: 14px;
   color: var(--cu-muted);
   letter-spacing: 0.04em;
 }
 .cu-camp__tagline {
-  margin: 14px 0 0;
+  position: relative;
+  margin: 16px 0 0;
+  padding-left: 14px;
   font-size: 17px;
   color: var(--cu-navy);
   font-weight: 700;
+}
+.cu-camp__tagline::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  width: 4px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c8102e 0%, #ef9a1b 100%);
 }
 .cu-camp__audience {
   margin: 6px 0 0;
@@ -1935,6 +2298,10 @@ const camps = [
 }
 .cu-camp__figure img {
   width: 100%;
+  height: auto;
+  /* 预留宽高比：lazy 图片加载前即占位，避免锚点跳转落点被撑偏移 */
+  aspect-ratio: 1536 / 910;
+  object-fit: cover;
   border-radius: 18px;
   box-shadow: 0 22px 50px rgba(11, 31, 58, 0.16);
   display: block;
@@ -1942,6 +2309,10 @@ const camps = [
 .cu-camp__intro {
   max-width: 860px;
   margin-bottom: 40px;
+  padding: 24px 26px;
+  border-radius: 16px;
+  border: 1px solid rgba(74, 86, 201, 0.22);
+  background: linear-gradient(125deg, #dcefff 0%, #eee2ff 55%, #d9f6ec 100%);
 }
 .cu-camp__intro h3 {
   font-size: clamp(19px, 2.2vw, 24px);
@@ -1976,12 +2347,16 @@ const camps = [
   color: var(--cu-gold);
   font-size: 15px;
 }
+.cu-table--itin thead th {
+  background: linear-gradient(125deg, #0a2a3f 0%, #12506f 52%, #243a78 100%);
+  border-bottom-color: rgba(15, 160, 143, 0.85);
+}
 .cu-table--itin .cu-th-day {
   width: 90px;
 }
 .cu-itin__theme {
   font-weight: 700;
-  color: var(--cu-navy);
+  color: var(--row-accent, var(--cu-navy));
   min-width: 150px;
 }
 
@@ -1994,14 +2369,37 @@ const camps = [
   gap: 14px;
 }
 .cu-env {
-  background: #fff;
+  background: var(--env-tint, #fff);
   border: 1px solid var(--cu-line);
-  border-left: 4px solid var(--cu-red);
+  border-left: 4px solid var(--env-accent, var(--cu-red));
   border-radius: 12px;
   padding: 16px 20px;
+  box-shadow: 0 8px 20px rgba(11, 31, 58, 0.06);
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
-.cu-camp--alt .cu-env {
-  background: #fff;
+.cu-env:hover {
+  transform: translateX(3px);
+  box-shadow: 0 14px 30px rgba(11, 31, 58, 0.1);
+}
+.cu-envs .cu-env:nth-child(4n + 1) {
+  --env-accent: #168fe5;
+  --env-ink: #12679f;
+  --env-tint: #f2f9ff;
+}
+.cu-envs .cu-env:nth-child(4n + 2) {
+  --env-accent: #7b5cf0;
+  --env-ink: #5643c4;
+  --env-tint: #f7f4ff;
+}
+.cu-envs .cu-env:nth-child(4n + 3) {
+  --env-accent: #0fa08f;
+  --env-ink: #0b7a6f;
+  --env-tint: #f0fdfa;
+}
+.cu-envs .cu-env:nth-child(4n) {
+  --env-accent: #ef9a1b;
+  --env-ink: #9c6208;
+  --env-tint: #fffaf0;
 }
 .cu-env h5 {
   margin: 0 0 6px;
@@ -2009,18 +2407,23 @@ const camps = [
   color: var(--cu-navy);
 }
 .cu-env__no {
-  color: var(--cu-red);
+  color: var(--env-ink, var(--cu-red));
   font-weight: 800;
   margin-right: 4px;
 }
 
 /* 营队结尾 */
 .cu-camp__closing {
-  background: var(--cu-navy);
+  position: relative;
+  background:
+    radial-gradient(480px 240px at 88% 0%, rgba(239, 154, 27, 0.34) 0%, transparent 62%),
+    linear-gradient(135deg, #0b1f3a 0%, #1b3f6e 52%, #33265f 100%);
   color: #fff;
   border-radius: 18px;
   padding: 34px 36px;
   text-align: center;
+  box-shadow: 0 24px 54px rgba(11, 31, 58, 0.22);
+  overflow: hidden;
 }
 .cu-camp__closing h4 {
   margin: 0 0 12px;
@@ -2057,27 +2460,39 @@ const camps = [
 
 /* 结语 */
 .cu-outro {
+  position: relative;
   padding: 84px 0 72px;
-  background: linear-gradient(180deg, #0b1f3a 0%, #122b4e 100%);
+  background:
+    radial-gradient(760px 400px at 12% 0%, rgba(214, 53, 95, 0.34) 0%, transparent 62%),
+    radial-gradient(680px 380px at 92% 84%, rgba(239, 154, 27, 0.24) 0%, transparent 62%),
+    linear-gradient(160deg, #0b1f3a 0%, #14284f 46%, #2a1f52 100%);
   color: #fff;
 }
 .cu-outro .cu-label {
-  color: var(--cu-gold);
+  color: #fff;
 }
 .cu-outro .cu-h2 {
   color: #fff;
 }
+.cu-outro .cu-h2::after {
+  background: linear-gradient(90deg, #ffb43c 0%, #ff7a8f 100%);
+}
+.cu-outro .cu-foure__sub {
+  color: #a8d8ff;
+  text-align: left;
+  margin-top: 12px;
+}
 .cu-outro__sub {
   font-size: clamp(16px, 2vw, 20px);
   font-weight: 700;
-  color: var(--cu-gold);
+  color: #ffc861;
   margin: -8px 0 14px;
 }
 .cu-outro__lead {
   max-width: 860px;
   font-size: 15.5px;
   line-height: 1.9;
-  opacity: 0.9;
+  opacity: 0.92;
   margin: 0 0 30px;
 }
 .cu-outro__list {
@@ -2087,17 +2502,64 @@ const camps = [
 }
 .cu-outro__list p {
   margin: 0;
-  padding: 14px 18px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 14px 18px 14px 20px;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 4px solid var(--oc, #168fe5);
   border-radius: 12px;
   font-size: 14.5px;
   line-height: 1.7;
+  backdrop-filter: blur(2px);
+}
+.cu-outro__list p:nth-child(5n + 1) {
+  --oc: #168fe5;
+}
+.cu-outro__list p:nth-child(5n + 2) {
+  --oc: #7b5cf0;
+}
+.cu-outro__list p:nth-child(5n + 3) {
+  --oc: #0fa08f;
+}
+.cu-outro__list p:nth-child(5n + 4) {
+  --oc: #ef9a1b;
+}
+.cu-outro__list p:nth-child(5n + 5) {
+  --oc: #d6355f;
 }
 .cu-outro__list strong {
   display: block;
-  color: var(--cu-gold);
+  color: #ffd784;
   letter-spacing: 0.04em;
+}
+.cu-outro__slogan {
+  font-size: clamp(16px, 2vw, 20px);
+  font-weight: 700;
+  margin: 18px 0 10px;
+}
+.cu-outro__brand {
+  font-size: clamp(26px, 3.4vw, 36px);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  margin: 6px 0 4px;
+  background: linear-gradient(96deg, #ffd784 0%, #ff9db1 52%, #9fd8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.cu-outro__series {
+  font-size: 14px;
+  letter-spacing: 0.2em;
+  opacity: 0.88;
+  margin: 0 0 8px;
+}
+.cu-outro__host {
+  font-size: 14.5px;
+  color: #ffc861;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+.cu-outro .cu-note {
+  color: rgba(255, 255, 255, 0.6);
 }
 .cu-outro__slogan {
   font-size: clamp(16px, 2vw, 20px);
@@ -2158,6 +2620,21 @@ const camps = [
   .cu-outro {
     padding-top: 56px;
     padding-bottom: 56px;
+  }
+  .cu-back {
+    margin-top: 26px;
+  }
+  .back-to-menu {
+    width: 100%;
+    padding: 14px 20px;
+  }
+  .cu-hero__actions {
+    margin-top: 22px;
+  }
+  .cu-hero__action {
+    flex: 1 1 100%;
+    padding: 13px 20px;
+    font-size: 14px;
   }
 }
 </style>

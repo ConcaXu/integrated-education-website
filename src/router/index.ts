@@ -14,7 +14,7 @@ const routes = [
   },
   {
     path: "/about",
-    component: () => import("@/views/ContentPageView.vue"),
+    component: () => import("@/views/AboutView.vue"),
     meta: {
       activityType: "ABOUT_APIMTC" as ActivityType,
       titleZh: "关于 APIMTC",

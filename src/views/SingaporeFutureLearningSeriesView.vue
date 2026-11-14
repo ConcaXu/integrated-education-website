@@ -30,6 +30,26 @@
               isEn ? "International & Overseas Schools" : "国际及海外学校"
             }}</span>
           </div>
+          <!-- 关联项目入口 -->
+          <div class="sfls-hero__actions">
+            <router-link class="sfls-hero__action" to="/china-unlocked">
+              {{
+                isEn
+                  ? "China Students Immersion Programmes"
+                  : "中国学生研学项目"
+              }}
+            </router-link>
+            <router-link
+              class="sfls-hero__action"
+              to="/china-industry-study-programmes"
+            >
+              {{
+                isEn
+                  ? "China Industry Study Programmes"
+                  : "中国产业考察项目"
+              }}
+            </router-link>
+          </div>
         </div>
         <div class="sfls-hero__visual">
           <img
@@ -93,7 +113,7 @@
     </section>
 
     <!-- Three programmes overview -->
-    <section class="sfls-programmes">
+    <section id="programme-menu" class="sfls-programmes">
       <div class="sfls-shell">
         <div class="sfls-label">
           01 / {{ isEn ? "THREE PROGRAMMES FOR DIFFERENT AGES" : "三大项目 · 针对不同年龄" }}
@@ -230,6 +250,12 @@
             <p>{{ isEn ? group.experienceEn : group.experienceZh }}</p>
           </div>
         </div>
+        <div class="sfls-back">
+          <button type="button" class="back-to-menu" @click="backToMenu">
+            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
+            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
+          </button>
+        </div>
       </div>
     </article>
 
@@ -264,6 +290,12 @@
         <figure class="sfls-real__visual">
           <img :src="realImage" alt="" loading="lazy" />
         </figure>
+        <div class="sfls-back">
+          <button type="button" class="back-to-menu" @click="backToMenu">
+            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
+            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -286,6 +318,12 @@
             <p class="sfls-journey__path">{{ isEn ? step.pathEn : step.pathZh }}</p>
           </li>
         </ol>
+        <div class="sfls-back">
+          <button type="button" class="back-to-menu" @click="backToMenu">
+            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
+            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -488,6 +526,14 @@ const programmeLinks = {
   primary: ageGroups.find((group) => group.key === "primary")?.link ?? "/",
   secondary: ageGroups.find((group) => group.key === "secondary")?.link ?? "/",
   high: ageGroups.find((group) => group.key === "high")?.link ?? "/",
+};
+
+/** 回到页首「三大项目 · 针对不同年龄」菜单表 */
+const backToMenu = () => {
+  const menu = document.getElementById("programme-menu");
+  if (!menu) return;
+  menu.scrollIntoView({ behavior: "smooth", block: "start" });
+  window.history.replaceState(null, "", "#programme-menu");
 };
 
 const realSingapore = [
@@ -704,6 +750,45 @@ const learningJourney = [
   font-weight: 600;
   color: var(--sfls-lime);
   background: rgba(255, 255, 255, 0.06);
+}
+/* 首屏关联项目橙色按钮（与 china-unlocked 首屏同一套视觉） */
+.sfls-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.sfls-hero__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 210px;
+  min-height: 44px;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #ff8147;
+  color: #fff;
+  font-family: var(--sfls-font);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 12px 23px rgba(255, 129, 71, 0.26);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+.sfls-hero__action:hover {
+  background: #ee6c33;
+  transform: translateY(-2px);
+  box-shadow: 0 15px 26px rgba(255, 129, 71, 0.34);
+}
+.sfls-hero__action:active {
+  transform: translateY(0);
+}
+.sfls-hero__action:focus-visible {
+  outline: 3px solid #ffbd9e;
+  outline-offset: 3px;
+  border-radius: 8px;
 }
 .sfls-hero__visual {
   position: relative;
@@ -935,6 +1020,49 @@ const learningJourney = [
 .sfls-programmes {
   padding: clamp(80px, 9vw, 108px) 0;
   border-top: 1px solid var(--sfls-line);
+  scroll-margin-top: 24px;
+}
+
+/* ---------- Back to top page ---------- */
+.sfls-back {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(28px, 4vw, 44px);
+}
+.back-to-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 28px;
+  border: none;
+  border-radius: 999px;
+  background: #ed6d32;
+  color: #fff;
+  font-family: var(--sfls-font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(237, 109, 50, 0.32);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+.back-to-menu:hover {
+  background: #c84f1d;
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(200, 79, 29, 0.34);
+}
+.back-to-menu:active {
+  transform: translateY(0);
+}
+.back-to-menu:focus-visible {
+  outline: 3px solid rgba(237, 109, 50, 0.45);
+  outline-offset: 3px;
+}
+.back-to-menu__arrow {
+  font-size: 16px;
+  line-height: 1;
 }
 
 /* ---------- Age groups ---------- */
@@ -1354,6 +1482,20 @@ const learningJourney = [
 @media (max-width: 720px) {
   .sfls-shell {
     padding: 0 5vw;
+  }
+  .sfls-back {
+    margin-top: 24px;
+  }
+  .back-to-menu {
+    width: 100%;
+    padding: 14px 20px;
+  }
+  .sfls-hero__actions {
+    margin-top: 22px;
+  }
+  .sfls-hero__action {
+    flex: 1 1 100%;
+    padding: 13px 20px;
   }
   .sfls-table {
     font-size: 14px;

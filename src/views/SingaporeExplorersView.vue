@@ -77,7 +77,12 @@
         <div class="destination-mosaic">
           <img :src="overviewImage01" /><img :src="overviewImage02" />
         </div>
-        <section class="theme-overview" aria-labelledby="theme-overview-title">
+        <!-- 六大主题菜单：各主题板块底部「返回顶部」按钮的锚点目标 -->
+        <section
+          id="theme-menu"
+          class="theme-overview"
+          aria-labelledby="theme-overview-title"
+        >
           <div class="section-shell">
             <div class="theme-overview-heading">
               <div class="section-label">01 / SIX THEMES</div>
@@ -322,6 +327,12 @@
             ><span>{{ theme.close.enSub }}</span
             ><small>6 DAYS · 5 NIGHTS | PRIMARY 4–6 | AGES 10 TO 12</small>
           </footer>
+          <div class="theme-back">
+            <button type="button" class="back-to-menu" @click="backToThemeMenu">
+              <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
+              <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
+            </button>
+          </div>
         </div>
       </article>
     </main>
@@ -361,6 +372,14 @@ const scrollToTheme = (index: number) => {
     block: "start",
   });
   window.history.replaceState(null, "", `#${theme.id}`);
+};
+// 各主题板块底部的「返回顶部 / Back to Top Page」：回到页首的六大主题菜单
+const backToThemeMenu = () => {
+  document.getElementById("theme-menu")?.scrollIntoView({
+    behavior: "smooth",
+    block: "start",
+  });
+  window.history.replaceState(null, "", "#theme-menu");
 };
 type Theme = {
   id: string;
@@ -1666,10 +1685,59 @@ themes.forEach((theme, index) => {
   font-size: 11px;
   color: #aaa;
 }
+/* 主题板块底部：返回页首「六大主题」菜单 */
+.theme-back {
+  display: flex;
+  justify-content: center;
+  margin-top: 42px;
+}
+.back-to-menu {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 32px;
+  border: 1px solid #ed6d32;
+  border-radius: 999px;
+  background: #ed6d32;
+  color: #fff;
+  font: 600 14px/1 "DM Sans", Arial, sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 14px 32px rgba(237, 109, 50, 0.3);
+  transition:
+    background-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease;
+}
+.back-to-menu:hover {
+  background: #c84f1d;
+  box-shadow: 0 18px 38px rgba(237, 109, 50, 0.4);
+  transform: translateY(-2px);
+}
+.back-to-menu:active {
+  transform: translateY(0);
+}
+.back-to-menu:focus-visible {
+  outline: 3px solid #d5ff5b;
+  outline-offset: 3px;
+}
+.back-to-menu__arrow {
+  font-size: 15px;
+  line-height: 1;
+}
 @media (max-width: 700px) {
   .explorers-hero {
     min-height: 600px;
     padding: 100px 22px 50px;
+  }
+  /* 移动端按钮拉满宽度，方便点按 */
+  .theme-back {
+    margin-top: 34px;
+  }
+  .back-to-menu {
+    width: 100%;
+    justify-content: center;
+    padding: 15px 20px;
   }
   .hero-grid {
     min-height: 450px;
@@ -2170,6 +2238,7 @@ themes.forEach((theme, index) => {
   background: transparent;
   border-top: 1px solid #b8d8ce;
   border-bottom: 1px solid #b8d8ce;
+  scroll-margin-top: 24px;
 }
 .theme-overview .section-shell {
   padding-top: 75px;

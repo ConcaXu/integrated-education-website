@@ -67,6 +67,12 @@
           <section class="junior-detail__section"><p class="junior-index">05 / 6 DAYS / 5 NIGHTS</p><h3>{{ tx('6-Day / 5-Night Discovery Journey', '6 天 5 夜探索之旅') }}</h3><div class="journey-table"><div class="journey-table__head"><span>Day</span><span>{{ tx('Exploration Theme', '探索主题') }}</span><span>{{ tx('Highlights', '主要体验') }}</span></div><div v-for="day in theme.days" :key="day.day"><b>{{ day.day }}</b><strong>{{ tx(day.en.theme, day.zh.theme) }}</strong><span>{{ tx(day.en.highlight, day.zh.highlight) }}</span></div></div></section>
           <section class="junior-detail__section"><p class="junior-index">06 / LEARNING ENVIRONMENTS</p><h3 class="junior-detail__env-title"><svg class="junior-svg junior-svg--lead" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="themeIcons[theme.id]" />{{ tx('Five Real-World Learning Environments', '五大真实学习环境') }}</h3><div class="learning-grid"><p v-for="place in theme.environments" :key="place.en.title"><strong>{{ tx(place.en.title, place.zh.title) }}</strong><span>{{ tx(place.en.detail, place.zh.detail) }}</span></p></div></section>
           <footer class="junior-detail__footer"><strong>{{ tx('More Than a Trip - A Real-World Learning Journey', '不只是一次旅行 · 一场真实世界的学习之旅') }}</strong><span>{{ tx(theme.en.close, theme.zh.close) }}</span><small>{{ tx('6 DAYS · 5 NIGHTS | JUNIOR HIGH / SECONDARY | AGES 13-15', '6 天 5 夜｜初中 / 中学生｜13-15 岁') }}</small></footer>
+          <div class="junior-back">
+            <button type="button" class="back-to-menu" @click="backToThemes">
+              <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
+              <span>{{ tx('Back to Top Page', '返回顶部') }}</span>
+            </button>
+          </div>
         </div>
       </article>
 
@@ -98,6 +104,11 @@ import image06 from '@/assets/junior-images/theme-ai.webp'
 const { lang } = useI18n()
 const isEn = computed(() => lang.value === 'en')
 const tx = (en: string, zh: string) => isEn.value ? en : zh
+/* 各主题板块底部的「返回顶部 / Back to Top Page」：回到页首的六大主题菜单 */
+const backToThemes = () => {
+  document.getElementById('themes')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  window.history.replaceState(null, '', '#themes')
+}
 const themeImages = [image01, image02, image03, image04, image05, image06]
 /* 六大主题矢量图标（线性风格，继承 accent 颜色） */
 const themeIcons: Record<string, string> = {
@@ -201,7 +212,7 @@ const themes = [
 .junior-four-es h2 { font-size: clamp(30px, 3.6vw, 45px); }
 .junior-intro__copy { padding-top: 38px; font-size: 17px; line-height: 1.8; }
 .junior-intro__copy p { margin: 0 0 22px; }
-.junior-themes { padding: 96px 0 110px; background: var(--soft); }
+.junior-themes { padding: 96px 0 110px; background: var(--soft); scroll-margin-top: 24px; }
 .junior-section-heading { display: flex; justify-content: space-between; gap: 40px; align-items: end; margin-bottom: 42px; }
 .junior-section-heading h2 { font-size: clamp(30px, 3.7vw, 48px); }
 .junior-section-heading > p { max-width: 340px; margin: 0 0 6px; color: #5a6c78; font-size: 14px; line-height: 1.7; }
@@ -294,6 +305,14 @@ const themes = [
 .junior-detail__footer small { color: #d7e5eb; font-size: 11px; font-weight: 700; letter-spacing: .07em; }
 .junior-detail:last-of-type { padding-bottom: 100px; }
 
+/* 各主题板块底部：返回顶部（回到页首「六大主题」菜单） */
+.junior-back { display: flex; justify-content: center; margin-top: 42px; }
+.back-to-menu { display: inline-flex; align-items: center; gap: 10px; padding: 15px 32px; border: 1px solid var(--orange); border-radius: 999px; background: var(--orange); box-shadow: 0 14px 32px rgba(237, 109, 50, .28); color: #fff; font-family: 'DM Sans', Arial, sans-serif; font-size: 14px; font-weight: 700; line-height: 1; letter-spacing: .06em; white-space: nowrap; cursor: pointer; transition: background .22s ease, box-shadow .22s ease, transform .22s ease; }
+.back-to-menu:hover { background: var(--orange-dark); box-shadow: 0 18px 38px rgba(237, 109, 50, .36); transform: translateY(-2px); }
+.back-to-menu:active { transform: translateY(0); }
+.back-to-menu:focus-visible { outline: 3px solid #ffbd9e; outline-offset: 3px; }
+.back-to-menu__arrow { font-size: 15px; line-height: 1; }
+
 /* 收尾总结板块：六大主题 · 一场通往未来的学习之旅 */
 .junior-summary { position: relative; overflow: hidden; padding: 104px 0 112px; background: var(--soft); }
 .junior-summary::before { position: absolute; top: 0; left: 0; right: 0; height: 4px; content: ''; background: linear-gradient(90deg, #ed6d32, #ffb27f 45%, transparent); }
@@ -341,4 +360,6 @@ const themes = [
 @media (max-width: 760px) { .junior-shell { width: min(100% - 34px, 560px); } .junior-hero, .junior-hero__content { min-height: 600px; } .junior-hero__content { padding-top: 120px; } .junior-hero__meta { top: 88px; right: 0; max-width: 160px; text-align: right; line-height: 1.5; } .junior-hero__copy { margin-top: 66px; } .junior-hero h1 { font-size: 50px; } .junior-hero__copy > p { font-size: 12px; line-height: 1.6; } .junior-hero__jump { bottom: 44px; } .junior-intro, .junior-four-es, .junior-detail__lead { grid-template-columns: 1fr; gap: 24px; } .junior-intro { padding: 72px 0; } .junior-intro__copy { padding: 0; font-size: 15px; } .junior-themes { padding: 70px 0; } .junior-section-heading { display: block; } .junior-section-heading > p { margin-top: 18px; } .theme-grid, .detail-es { grid-template-columns: 1fr; } .theme-card { min-height: 0; } .junior-four-es { padding: 72px 0; } .junior-four-es__grid { margin-top: 12px; } .junior-real { padding: 72px 0; } .junior-real__grid { grid-template-columns: 1fr; margin-top: 35px; } .junior-real__grid div { min-height: 0; } .junior-detail { padding-top: 65px; } .junior-detail__header { padding: 38px 0 25px; } .junior-detail__image { height: 240px; } .junior-detail__lead { padding: 27px 0 48px; } .junior-detail__section { padding-top: 48px; } .junior-detail__section h3 { font-size: 26px; } .journey-table > .journey-table__head { display: none; } .journey-table > div { grid-template-columns: 1fr; gap: 7px; padding: 15px 4px; } .journey-table strong { font-size: 15px; } .learning-grid { grid-template-columns: 1fr; } .learning-grid p { min-height: 0; } .junior-detail__image { border-radius: 14px; } .junior-detail__footer { margin-top: 58px; padding: 40px 18px; }   .junior-detail__footer strong { font-size: 21px; } }
 /* 移动端：为右下角「06 主题」跳转留出空间，避免与双 CTA 按钮重叠 */
 @media (max-width: 760px) { .junior-hero__content { padding-bottom: 120px; } .junior-summary { padding: 72px 0 80px; } .junior-summary__chain { letter-spacing: .04em; } }
+/* 移动端：返回顶部按钮满宽，方便点按 */
+@media (max-width: 760px) { .junior-back { margin-top: 30px; } .back-to-menu { width: 100%; justify-content: center; padding: 15px 20px; } }
 </style>

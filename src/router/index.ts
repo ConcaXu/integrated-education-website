@@ -67,6 +67,15 @@ const routes = [
     },
   },
   {
+    path: "/enquiry",
+    name: "Enquiry",
+    component: () => import("@/views/ContactView.vue"),
+    meta: {
+      titleZh: "在线咨询",
+      titleEn: "Enquiry",
+    },
+  },
+  {
     path: "/singapore-explorers",
     name: "SingaporeExplorers",
     component: () => import("@/views/SingaporeExplorersView.vue"),

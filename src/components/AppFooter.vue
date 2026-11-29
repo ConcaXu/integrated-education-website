@@ -45,6 +45,9 @@
         <router-link to="/partnerships">{{
           tx("International Partnerships", "国际合作")
         }}</router-link
+        ><router-link to="/enquiry">{{
+          tx("Submit an Enquiry", "在线咨询")
+        }}</router-link
         ><router-link to="/contact">{{
           tx("Contact APIMTC", "联系我们")
         }}</router-link>

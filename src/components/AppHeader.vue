@@ -21,6 +21,9 @@
         ><router-link to="/china-gateway" exact-active-class="is-active">{{
           tx("China Gateway", "中国门户")
         }}</router-link
+        ><router-link to="/enquiry" exact-active-class="is-active">{{
+          tx("Enquiry", "在线咨询")
+        }}</router-link
         ><router-link class="header-cta" to="/contact" exact-active-class="is-active">{{
           tx("Contact Us", "联系我们")
         }}</router-link

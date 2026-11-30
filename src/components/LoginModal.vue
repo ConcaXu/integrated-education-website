@@ -76,7 +76,8 @@
                   :aria-label="passwordVisible ? (isEn ? 'Hide password' : '隐藏密码') : (isEn ? 'Show password' : '显示密码')"
                   @click="passwordVisible = !passwordVisible"
                 >
-                  <svg v-if="passwordVisible" viewBox="0 0 20 20" aria-hidden="true">
+                  <!-- 未显示密码时给「睁眼」图标（点击可查看），已显示时给带斜线的「闭眼」图标 -->
+                  <svg v-if="!passwordVisible" viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M2 10s3-5 8-5 8 5 8 5-3 5-8 5-8-5-8-5Z" />
                     <circle cx="10" cy="10" r="2.4" />
                   </svg>

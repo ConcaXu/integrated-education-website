@@ -327,12 +327,8 @@
             ><span>{{ theme.close.enSub }}</span
             ><small>6 DAYS · 5 NIGHTS | PRIMARY 4–6 | AGES 10 TO 12</small>
           </footer>
-          <div class="theme-back">
-            <button type="button" class="back-to-menu" @click="backToThemeMenu">
-              <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
-              <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
-            </button>
-          </div>
+          <!-- 每个主题模块底部：回到页首的六大主题菜单 -->
+          <BackToTopButton target="theme-menu" />
         </div>
       </article>
     </main>
@@ -350,6 +346,7 @@ import {
   MagicStick,
 } from "@element-plus/icons-vue";
 import { useI18n } from "@/composables/useI18n";
+import BackToTopButton from "@/components/BackToTopButton.vue";
 import theme01 from "@/assets/exploreSingapore/探索新加坡-03.png";
 import theme02 from "@/assets/exploreSingapore/探索新加坡-04.png";
 import theme03 from "@/assets/exploreSingapore/探索新加坡-05.png";
@@ -372,14 +369,6 @@ const scrollToTheme = (index: number) => {
     block: "start",
   });
   window.history.replaceState(null, "", `#${theme.id}`);
-};
-// 各主题板块底部的「返回顶部 / Back to Top Page」：回到页首的六大主题菜单
-const backToThemeMenu = () => {
-  document.getElementById("theme-menu")?.scrollIntoView({
-    behavior: "smooth",
-    block: "start",
-  });
-  window.history.replaceState(null, "", "#theme-menu");
 };
 type Theme = {
   id: string;
@@ -1314,7 +1303,7 @@ themes.forEach((theme, index) => {
 .theme-category,
 .theme-footer small,
 .explorers-index {
-  font-family: "Space Mono", monospace;
+  font-family: "DM Sans", Arial, sans-serif;
   letter-spacing: 0.06em;
 }
 .hero-meta {
@@ -1334,14 +1323,18 @@ themes.forEach((theme, index) => {
   margin-bottom: 30px;
 }
 .hero-copy h1 {
-  font-family: "Space Mono", monospace;
+  font-family: "Playfair Display", Georgia, serif;
+  font-weight: 600;
   font-size: clamp(42px, 6.5vw, 96px);
-  line-height: 0.87;
-  letter-spacing: -0.07em;
+  /* 原先配合等宽字体的超紧字距/行高，改为衬线体适用的值（与初中项目页一致） */
+  line-height: 0.98;
+  letter-spacing: 0;
   margin: 0 0 30px;
 }
+/* reset.css 会把 span/em 的 font-weight 重置为 normal，标题内的强调片段需显式继承字重 */
 .hero-copy h1 span {
   color: #d6ff45;
+  font-weight: inherit;
 }
 .hero-sub {
   font-size: clamp(14px, 1.6vw, 20px);
@@ -1358,7 +1351,7 @@ themes.forEach((theme, index) => {
   border: 1px solid #666;
   padding: 18px 22px;
   text-align: center;
-  font: 700 38px "Space Mono";
+  font: 700 38px "DM Sans", Arial, sans-serif;
 }
 .hero-stamp small {
   font-size: 10px;
@@ -1401,14 +1394,15 @@ themes.forEach((theme, index) => {
 }
 .overview h2 {
   font:
-    400 clamp(24px, 2.4vw, 29px)/1.05 "Space Mono",
-    monospace;
+    600 clamp(24px, 2.4vw, 29px)/1.05 "Playfair Display",
+    Georgia, serif;
   letter-spacing: -0.06em;
   margin: 0;
   /* 英文标题较长、需允许折行；pretty 避免末行只剩一个单词（如 “World”） */
   text-wrap: pretty;
 }
 .overview h2 em {
+  font-weight: inherit;
   font-style: normal;
   color: #697700;
 }
@@ -1429,7 +1423,7 @@ themes.forEach((theme, index) => {
 }
 .overview-ribbon strong {
   margin-left: auto;
-  font: 12px "Space Mono";
+  font: 12px "DM Sans", Arial, sans-serif;
 }
 .four-es {
   display: grid;
@@ -1465,7 +1459,7 @@ themes.forEach((theme, index) => {
   gap: 6vw;
 }
 .real-singapore h3 {
-  font: 400 30px "Space Mono";
+  font: 600 30px "Playfair Display", Georgia, serif;
   margin: 0;
 }
 .real-list {
@@ -1481,7 +1475,7 @@ themes.forEach((theme, index) => {
 }
 .real-list b {
   display: block;
-  font-family: "Space Mono";
+  font-family: "DM Sans", Arial, sans-serif;
   font-size: 13px;
   margin-bottom: 6px;
   /* 条目标题改为全大写并加粗，使其在描述文字上方更醒目
@@ -1502,14 +1496,14 @@ themes.forEach((theme, index) => {
   font-size: 22px;
 }
 .overview-close b {
-  font: 16px "Space Mono";
+  font: 16px "DM Sans", Arial, sans-serif;
 }
 .overview-close small {
-  font: 11px "Space Mono";
+  font: 11px "DM Sans", Arial, sans-serif;
   color: var(--muted);
 }
 .overview-close strong {
-  font: 700 24px "Space Mono";
+  font: 700 24px "DM Sans", Arial, sans-serif;
 }
 .theme {
   scroll-margin-top: 24px;
@@ -1549,12 +1543,12 @@ themes.forEach((theme, index) => {
   max-width: 900px;
 }
 .theme-kicker {
-  font: 16px "Space Mono";
+  font: 16px "DM Sans", Arial, sans-serif;
   color: #d6ff45;
 }
 .theme-header h2 {
-  font: 700 clamp(42px, 8vw, 104px)/0.95 "Space Mono";
-  letter-spacing: -0.08em;
+  font: 600 clamp(42px, 8vw, 104px)/1 "Playfair Display", Georgia, serif;
+  letter-spacing: 0;
   margin: 20px 0;
 }
 .theme-category {
@@ -1562,7 +1556,7 @@ themes.forEach((theme, index) => {
   color: #d3d3d0;
 }
 .theme-tagline {
-  font: 18px "Space Mono";
+  font: 18px "DM Sans", Arial, sans-serif;
   margin: 28px 0 0;
 }
 .theme-age {
@@ -1596,7 +1590,7 @@ themes.forEach((theme, index) => {
 }
 .theme-intro-copy b {
   color: #d5ff5b;
-  font-family: "Space Mono", monospace;
+  font-family: "DM Sans", Arial, sans-serif;
   font-size: 0.92em;
 }
 .theme-intro-prefix {
@@ -1606,7 +1600,7 @@ themes.forEach((theme, index) => {
   margin-top: 95px;
 }
 .theme-block h3 {
-  font: 700 clamp(28px, 3vw, 38px) "DM Sans", Arial, sans-serif;
+  font: 600 clamp(28px, 3vw, 38px) "Playfair Display", Georgia, serif;
   margin: 0 0 30px;
 }
 .es-list {
@@ -1627,7 +1621,7 @@ themes.forEach((theme, index) => {
   line-height: 1.2;
 }
 .es-list b {
-  font: 700 clamp(24px, 3vw, 34px) "Space Mono", monospace;
+  font: 700 clamp(24px, 3vw, 34px) "DM Sans", Arial, sans-serif;
   color: #d6ff45;
 }
 .es-heading i {
@@ -1649,7 +1643,7 @@ themes.forEach((theme, index) => {
   line-height: 1.55;
 }
 .journey-title {
-  font: 700 18px "Space Mono";
+  font: 700 18px "DM Sans", Arial, sans-serif;
   color: #d6ff45;
 }
 .journey-list {
@@ -1675,69 +1669,21 @@ themes.forEach((theme, index) => {
   text-align: center;
 }
 .theme-footer strong {
-  font: 700 25px "Space Mono";
+  font: 700 25px "DM Sans", Arial, sans-serif;
 }
 .theme-footer span {
-  font: 17px "Space Mono";
+  font: 17px "DM Sans", Arial, sans-serif;
   color: #d6ff45;
 }
 .theme-footer small {
   font-size: 11px;
   color: #aaa;
 }
-/* 主题板块底部：返回页首「六大主题」菜单 */
-.theme-back {
-  display: flex;
-  justify-content: center;
-  margin-top: 42px;
-}
-.back-to-menu {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 15px 32px;
-  border: 1px solid #ed6d32;
-  border-radius: 999px;
-  background: #ed6d32;
-  color: #fff;
-  font: 600 14px/1 "DM Sans", Arial, sans-serif;
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  box-shadow: 0 14px 32px rgba(237, 109, 50, 0.3);
-  transition:
-    background-color 0.22s ease,
-    box-shadow 0.22s ease,
-    transform 0.22s ease;
-}
-.back-to-menu:hover {
-  background: #c84f1d;
-  box-shadow: 0 18px 38px rgba(237, 109, 50, 0.4);
-  transform: translateY(-2px);
-}
-.back-to-menu:active {
-  transform: translateY(0);
-}
-.back-to-menu:focus-visible {
-  outline: 3px solid #d5ff5b;
-  outline-offset: 3px;
-}
-.back-to-menu__arrow {
-  font-size: 15px;
-  line-height: 1;
-}
+/* 主题板块底部「返回顶部」按钮样式见 @/components/BackToTopButton.vue（scoped 无法跨组件生效，故随组件走） */
 @media (max-width: 700px) {
   .explorers-hero {
     min-height: 600px;
     padding: 100px 22px 50px;
-  }
-  /* 移动端按钮拉满宽度，方便点按 */
-  .theme-back {
-    margin-top: 34px;
-  }
-  .back-to-menu {
-    width: 100%;
-    justify-content: center;
-    padding: 15px 20px;
   }
   .hero-grid {
     min-height: 450px;
@@ -1903,7 +1849,7 @@ themes.forEach((theme, index) => {
 .eyebrow {
   color: #d5ff5b;
 }
-/* 中文主标题：等宽字体不承载汉字，改用无衬线并放宽字距与行高，避免汉字相贴 */
+/* 中文主标题：西文衬线字体不承载汉字，改用无衬线并放宽字距与行高，避免汉字相贴 */
 .hero-copy h1.hero-title--zh {
   font-family: "DM Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial,
     sans-serif;
@@ -2119,7 +2065,7 @@ themes.forEach((theme, index) => {
   justify-content: center;
   flex: 0 0 auto;
   font-style: normal;
-  font-family: "Space Mono", monospace;
+  font-family: "DM Sans", Arial, sans-serif;
   font-weight: 700;
   letter-spacing: 0;
   border: 1px solid currentColor;
@@ -2215,7 +2161,7 @@ themes.forEach((theme, index) => {
 .schedule-heading {
   padding: 12px 0;
   color: #d5ff5b;
-  font: 700 11px "Space Mono";
+  font: 700 11px "DM Sans", Arial, sans-serif;
   border-bottom: 1px solid #ffffff22;
 }
 .schedule-list p {
@@ -2224,7 +2170,7 @@ themes.forEach((theme, index) => {
   line-height: 1.5;
 }
 .schedule-list b {
-  font: 700 11px "Space Mono";
+  font: 700 11px "DM Sans", Arial, sans-serif;
   color: #d5ff5b;
 }
 .schedule-list span {
@@ -2258,7 +2204,7 @@ themes.forEach((theme, index) => {
   margin: 0;
 }
 .theme-overview-heading h3 {
-  font: 700 clamp(20px, 2.4vw, 29px)/1.1 "Space Mono";
+  font: 600 clamp(20px, 2.4vw, 29px)/1.1 "Playfair Display", Georgia, serif;
   margin: 0;
   color: #155d57;
 }
@@ -2286,7 +2232,7 @@ themes.forEach((theme, index) => {
 .theme-table th {
   background: #126d65;
   color: #fff;
-  font: 12px "Space Mono";
+  font: 12px "DM Sans", Arial, sans-serif;
   letter-spacing: 0.04em;
 }
 .theme-table th:first-child {
@@ -2326,7 +2272,7 @@ themes.forEach((theme, index) => {
 }
 .theme-no {
   display: block;
-  font: 700 18px "Space Mono";
+  font: 700 18px "DM Sans", Arial, sans-serif;
   color: #126d65;
 }
 .theme-symbol {

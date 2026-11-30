@@ -185,12 +185,6 @@
             <p class="cu-card__desc">{{ L(e.zhDesc, e.enDesc) }}</p>
           </article>
         </div>
-        <div class="cu-back">
-          <button type="button" class="back-to-menu" @click="backToThemeMenu">
-            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
-            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -224,12 +218,6 @@
               : "所有企业、大学、机构及其他参访活动均须视乎开放安排、接待能力、项目日期及最终确认情况而定。实际行程可能因交通、场地及运营安排而作出调整。"
           }}
         </p>
-        <div class="cu-back">
-          <button type="button" class="back-to-menu" @click="backToThemeMenu">
-            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
-            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
-          </button>
-        </div>
       </div>
     </section>
 
@@ -378,12 +366,8 @@
           <p class="cu-note cu-note--dark">{{ L(c.closeNoteZh, c.closeNoteEn) }}</p>
         </footer>
 
-        <div class="cu-back">
-          <button type="button" class="back-to-menu" @click="backToThemeMenu">
-            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
-            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
-          </button>
-        </div>
+        <!-- 模块底部「返回顶部」：回到页首的五大主题菜单 -->
+        <BackToTopButton target="theme-menu" />
       </div>
     </section>
 
@@ -455,6 +439,8 @@
               : "所有项目目的地、企业与机构参访及活动安排均为初步规划，须视乎开放情况、接待安排、交通及最终确认情况而定。实际行程可能因运营需要作出调整。"
           }}
         </p>
+        <!-- 模块底部「返回顶部」：回到页首的五大主题菜单 -->
+        <BackToTopButton target="theme-menu" />
       </div>
     </section>
   </div>
@@ -463,6 +449,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "@/composables/useI18n";
+import BackToTopButton from "@/components/BackToTopButton.vue";
 import heroImage from "@/assets/china-unlocked-images/hero-china-unlocked.webp";
 import campFuturetech from "@/assets/china-unlocked-images/camp-futuretech.webp";
 import campFutureCities from "@/assets/china-unlocked-images/camp-future-cities.webp";
@@ -493,9 +480,6 @@ const scrollToAnchor = (id: string) => {
 
 /** 菜单行 → 对应营队板块 */
 const goToCamp = (no: string) => scrollToAnchor(`camp-${no}`);
-
-/** 各板块底部「返回顶部」→ 五大主题菜单表 */
-const backToThemeMenu = () => scrollToAnchor("theme-menu");
 
 const images = { hero: heroImage };
 
@@ -1700,6 +1684,8 @@ const camps = [
 
 .cu-h2 {
   position: relative;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
   font-size: clamp(24px, 3.4vw, 38px);
   line-height: 1.25;
   margin: 0 0 26px;
@@ -1754,6 +1740,8 @@ const camps = [
 }
 .cu-hero h1 {
   margin: 0 0 18px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
   font-size: clamp(40px, 6vw, 68px);
   line-height: 1.02;
   letter-spacing: 0.02em;
@@ -1967,47 +1955,8 @@ const camps = [
   transform: translateX(0);
 }
 
-/* 各板块底部「返回顶部」按钮 */
-.cu-back {
-  display: flex;
-  justify-content: center;
-  margin-top: clamp(28px, 4vw, 44px);
-}
-.back-to-menu {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 13px 28px;
-  border: none;
-  border-radius: 999px;
-  background: #ed6d32;
-  color: #fff;
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  cursor: pointer;
-  box-shadow: 0 12px 26px rgba(237, 109, 50, 0.32);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
-}
-.back-to-menu:hover {
-  background: #c84f1d;
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(200, 79, 29, 0.34);
-}
-.back-to-menu:active {
-  transform: translateY(0);
-}
-.back-to-menu:focus-visible {
-  outline: 3px solid rgba(237, 109, 50, 0.45);
-  outline-offset: 3px;
-}
-.back-to-menu__arrow {
-  font-size: 16px;
-  line-height: 1;
-}
+/* 各板块底部「返回顶部」按钮样式见 @/components/BackToTopButton.vue（scoped 无法跨组件生效，故随组件走） */
+
 .cu-table tbody tr:last-child td {
   border-bottom: none;
 }
@@ -2130,6 +2079,8 @@ const camps = [
 }
 .cu-card h3 {
   margin: 0 0 10px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
   font-size: 16.5px;
   color: var(--cu-navy);
   display: flex;
@@ -2184,6 +2135,8 @@ const camps = [
 }
 .cu-journey h2 {
   margin: 0 0 18px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
   font-size: clamp(22px, 3vw, 32px);
 }
 .cu-journey__path {
@@ -2620,13 +2573,6 @@ const camps = [
   .cu-outro {
     padding-top: 56px;
     padding-bottom: 56px;
-  }
-  .cu-back {
-    margin-top: 26px;
-  }
-  .back-to-menu {
-    width: 100%;
-    padding: 14px 20px;
   }
   .cu-hero__actions {
     margin-top: 22px;

@@ -1,0 +1,150 @@
+/* ===== 全站动效层（对标 stanford.edu 的电影感节奏） =====
+
+   只加「进场」与「随滚动变化」两类装饰，不改变任何文案、图片与布局尺寸。
+   由 @/composables/usePageMotion 在运行时扫描 DOM 并挂类 / 写 CSS 变量，
+   因此新增页面不需要再改样式文件，只要结构里出现 h2、卡片、壳层容器即可自动生效。
+
+   节奏：
+   1. 首屏：照片独立成层缓慢位移（视差），文案逐行从遮罩里升起。
+   2. 板块：小标 → 标题 → 正文分层落位，标题用 clip-path 遮罩上推。
+   3. 照片：贯穿整个进出视口的过程持续收缩（1.06 → 1），滚动中就一直在动。
+   4. 深色板块：背景层相对内容反向漂移，制造纵深。
+
+   关键取舍：
+   - 进场用 animation，播完即由 JS 摘类，把 transform 还给元素自身的 hover 过渡。
+   - 持续型运动用 scale / translate 独立属性，悬停仍用 transform，两者相乘不冲突，
+     逐帧写变量不会打断悬停手感。 */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- 进场 ---------- */
+  .mo-rv {
+    opacity: 0;
+  }
+  .mo-in {
+    animation: mo-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--mo-i, 0) * 70ms);
+    /* 只在动画存续期间提示合成层，动画结束随类一起移除 */
+    will-change: opacity, transform;
+  }
+  /* 标题：从遮罩下方向上推出的排版感，替代整块淡入 */
+  .mo-in.mo-mask {
+    animation-name: mo-mask;
+    animation-duration: 1.05s;
+    will-change: opacity, transform, clip-path;
+  }
+  /* 卡片：比文字多一点缩放，像「压下去再弹平」 */
+  .mo-in.mo-card {
+    animation-name: mo-card;
+  }
+
+  @keyframes mo-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 30px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes mo-mask {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 108% 0);
+      transform: translate3d(0, 0.24em, 0);
+    }
+    55% {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(-15% -6% -15% -6%);
+      transform: translate3d(0, 0, 0);
+    }
+  }
+  @keyframes mo-card {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* ---------- 照片：随滚动持续收缩 ---------- */
+  .mo-media {
+    scale: var(--mo-s, 1);
+    translate: 0 var(--mo-y, 0px);
+  }
+
+  /* ---------- 首屏视差 ---------- */
+  /* 覆盖式图片 / 背景层：上下各放大 10%，位移全部留在出血区内，边缘不露底色 */
+  .mo-hero-layer {
+    top: -10% !important;
+    bottom: auto !important;
+    height: 120% !important;
+    translate: 0 var(--mo-hero-y, 0px);
+    will-change: translate;
+  }
+  /* 首图写在 hero 自身 background 上时，抽到 ::after 独立图层才能做视差 */
+  .mo-hero-bg {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background-image: none !important;
+  }
+  .mo-hero-bg::after {
+    content: "";
+    position: absolute;
+    inset: -10% 0;
+    z-index: -2;
+    background-image: var(--mo-hero-img);
+    background-position: var(--mo-hero-pos, center);
+    background-size: var(--mo-hero-size, cover);
+    background-repeat: no-repeat;
+    translate: 0 var(--mo-hero-y, 0px);
+    animation: mo-hero-in 1.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: translate;
+  }
+  @keyframes mo-hero-in {
+    from {
+      scale: 1.12;
+    }
+    to {
+      scale: 1.02;
+    }
+  }
+
+  /* ---------- 深色板块纵深（中国门户 / 首页 4E 等） ---------- */
+  .portal-section--tint::before {
+    inset: -8% 0;
+    translate: 0 var(--mo-tint-y, 0px);
+  }
+  /* 标题下的装饰短横线：随标题从左「画」出来 */
+  .portal-section--tint .portal-heading > h2.mo-in::after {
+    transform-origin: left center;
+    animation: mo-line 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
+  }
+  @keyframes mo-line {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* 文字链接的「+ / →」跟着走一步 */
+  .text-link span,
+  .card-more span {
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .text-link:hover span,
+  .card-more:hover span {
+    transform: translateX(4px);
+  }
+}
+
+/* 系统开启「减少动态效果」时不接管任何东西，排版与原设计完全一致 */

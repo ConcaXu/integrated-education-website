@@ -222,6 +222,8 @@
           <span>{{ tx(step.en.detail, step.zh.detail) }}</span>
         </article>
       </div>
+      <!-- 模块底部「返回顶部」 -->
+      <BackToTopButton target="themes" />
     </section>
 
     <section class="senior-journey">
@@ -455,12 +457,8 @@
           <footer class="senior-programme__footer">
             {{ tx(programme.en.close, programme.zh.close) }}
           </footer>
-          <div class="senior-back">
-            <button type="button" class="back-to-menu" @click="backToThemes">
-              <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
-              <span>{{ tx("Back to Top Page", "返回顶部") }}</span>
-            </button>
-          </div>
+          <!-- 每个项目模块底部：回到页首的六大主题菜单 -->
+          <BackToTopButton target="themes" />
         </div>
       </article>
     </section>
@@ -470,6 +468,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "@/composables/useI18n";
+import BackToTopButton from "@/components/BackToTopButton.vue";
 import heroImage from "@/assets/images/highSchoolCurriculum/图7.png";
 import image01 from "@/assets/images/highSchoolCurriculum/图1.png";
 import image02 from "@/assets/images/highSchoolCurriculum/图2.png";
@@ -481,14 +480,6 @@ import image06 from "@/assets/images/highSchoolCurriculum/图6.png";
 const { lang } = useI18n();
 const isEn = computed(() => lang.value === "en");
 const tx = (en: string, zh: string) => (isEn.value ? en : zh);
-// 各项目板块底部的「返回顶部 / Back to Top Page」：回到页首的六大主题菜单
-const backToThemes = () => {
-  document.getElementById("themes")?.scrollIntoView({
-    behavior: "smooth",
-    block: "start",
-  });
-  window.history.replaceState(null, "", "#themes");
-};
 // 拆分标题：前缀（高中 / 初级学院 #N｜）+ 项目名称，保证项目名称不断行
 const titleParts = (title: string): [string, string] => {
   const idx =
@@ -2777,63 +2768,9 @@ const proofPoints = [
   font-weight: 800;
   white-space: nowrap;
 }
-/* 各项目板块底部：返回顶部（回到页首「六大主题」菜单） */
+/* 模块底部「返回顶部」按钮样式见 @/components/BackToTopButton.vue（scoped 无法跨组件生效，故随组件走） */
 #themes {
   scroll-margin-top: 24px;
-}
-.senior-back {
-  display: flex;
-  justify-content: center;
-  margin-top: 42px;
-}
-.back-to-menu {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 15px 32px;
-  border: 1px solid var(--orange);
-  border-radius: 999px;
-  background: var(--orange);
-  box-shadow: 0 14px 32px rgba(237, 109, 50, 0.28);
-  color: #fff;
-  font-family: "DM Sans", Arial, sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: 0.06em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 0.22s ease,
-    box-shadow 0.22s ease,
-    transform 0.22s ease;
-}
-.back-to-menu:hover {
-  background: var(--orange-dark);
-  box-shadow: 0 18px 38px rgba(237, 109, 50, 0.36);
-  transform: translateY(-2px);
-}
-.back-to-menu:active {
-  transform: translateY(0);
-}
-.back-to-menu:focus-visible {
-  outline: 3px solid #ffbd9e;
-  outline-offset: 3px;
-}
-.back-to-menu__arrow {
-  font-size: 15px;
-  line-height: 1;
-}
-@media (max-width: 760px) {
-  /* 移动端按钮满宽，方便点按 */
-  .senior-back {
-    margin-top: 30px;
-  }
-  .back-to-menu {
-    width: 100%;
-    justify-content: center;
-    padding: 15px 20px;
-  }
 }
 @media (max-width: 900px) {
   .senior-pipeline {

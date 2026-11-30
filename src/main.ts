@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import '@/assets/styles/reset.css'
 import '@/assets/styles/style.css'
 import '@/assets/styles/footer.css'
+import '@/assets/styles/motion.css'
 import router from '@/router'
 import App from './App.vue'
 

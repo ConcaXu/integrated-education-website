@@ -19,24 +19,21 @@
           {{ tx(page.description, page.descriptionEn || page.description) }}
         </p>
         <div v-if="page.action || page.secondaryAction" class="hero-actions">
-          <a
+          <!-- 咨询类按钮（与我们合作 / 提交咨询）统一进入站内「在线咨询」页 -->
+          <router-link
             v-if="page.action && isEnquiry(page.action)"
             class="hero-action"
-            :href="ENQUIRY_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            >{{ tx(page.action, page.actionEn || page.action) }}</a
+            :to="ENQUIRY_PATH"
+            >{{ tx(page.action, page.actionEn || page.action) }}</router-link
           >
           <router-link v-else-if="page.action" class="hero-action" to="/contact">{{
             tx(page.action, page.actionEn || page.action)
           }}</router-link>
-          <a
+          <router-link
             v-if="page.secondaryAction && isEnquiry(page.secondaryAction)"
             class="hero-action"
-            :href="ENQUIRY_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            >{{ tx(page.secondaryAction, page.secondaryActionEn || page.secondaryAction) }}</a
+            :to="ENQUIRY_PATH"
+            >{{ tx(page.secondaryAction, page.secondaryActionEn || page.secondaryAction) }}</router-link
           >
           <router-link
             v-else-if="page.secondaryAction"
@@ -99,14 +96,9 @@
                 <strong v-if="lang === 'en'">THE WORLD IS OUR NETWORK.</strong>
                 <strong v-else>世界是我们的合作网络。</strong>
               </div>
-              <a
-                class="china-world-heading__action"
-                :href="ENQUIRY_URL"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <router-link class="china-world-heading__action" :to="ENQUIRY_PATH">
                 {{ lang === 'en' ? 'PARTNER WITH US' : '与我们合作' }}
-              </a>
+              </router-link>
             </div>
           </div>
           <div
@@ -124,14 +116,9 @@
                 <span>{{ tx('中国门户', 'China gateway') }}</span>
                 <span>{{ tx('全球网络', 'Global network') }}</span>
               </div>
-              <a
-                class="why-layout__action"
-                :href="ENQUIRY_URL"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <router-link class="why-layout__action" :to="ENQUIRY_PATH">
                 {{ tx('与我们合作', 'Partner with us') }}
-              </a>
+              </router-link>
             </div>
             <div class="why-layout__visual">
               <img :src="home02" :alt="tx('APIMTC 国际连接场景', 'APIMTC global connections')" />
@@ -251,11 +238,10 @@
                   )
                 }}
               </p>
-              <a
+              <!-- 咨询类按钮（与我们合作 / 提交咨询）统一进入站内「在线咨询」页 -->
+              <router-link
                 v-if="section.feature.action && isEnquiry(section.feature.action)"
-                :href="ENQUIRY_URL"
-                target="_blank"
-                rel="noopener noreferrer"
+                :to="ENQUIRY_PATH"
                 :class="
                   section.feature.actionStyle === 'solid' ? 'hero-action' : 'text-link'
                 "
@@ -264,7 +250,7 @@
                     section.feature.action,
                     section.feature.actionEn || section.feature.action,
                   )
-                }} <span v-if="section.feature.actionStyle !== 'solid'">+</span></a
+                }} <span v-if="section.feature.actionStyle !== 'solid'">+</span></router-link
               >
               <router-link
                 v-else-if="section.feature.action"
@@ -325,10 +311,18 @@
                   'portal-card--image': card.image,
                   'portal-card--photo-icon': card.iconImage,
                   'portal-card--platform': card.platform,
+                  'portal-card--link': card.link && !card.action && !card.actionHref,
                   'portal-card--contact-platform':
                     key === '联系我们' && section.title === '与我们联系',
                 }"
               >
+              <!-- 整卡跳转：覆盖整张卡片的透明链接，点击卡片任意位置进入对应菜单页面 -->
+              <router-link
+                v-if="card.link && !card.action && !card.actionHref"
+                class="portal-card__link"
+                :to="card.link"
+                :aria-label="tx(card.title, card.titleEn || card.title)"
+              ></router-link>
               <img v-if="card.image" :src="card.image" :alt="card.title" />
               <div class="portal-card__body">
                 <img
@@ -508,14 +502,13 @@
                 key === '关于 APIMTC' && section.title === 'APIMTC',
             }"
           >
-            <a
+            <!-- 咨询类按钮（与我们合作 / 提交咨询）统一进入站内「在线咨询」页 -->
+            <router-link
               v-if="key === '教育流动' && section.action === '探索教育项目'"
               class="hero-action"
-              :href="ENQUIRY_URL"
-              target="_blank"
-              rel="noopener noreferrer"
-            >{{ tx('与我们合作', 'Partner with Us') }}</a>
-            <a
+              :to="ENQUIRY_PATH"
+            >{{ tx('与我们合作', 'Partner with Us') }}</router-link>
+            <router-link
               v-if="isEnquiry(section.action)"
               class="hero-action"
               :class="{
@@ -525,12 +518,10 @@
                   (key === '国际合作' && section.action === '与我们合作') ||
                   (key === '联系我们' && section.title === '与我们联系'),
               }"
-              :href="ENQUIRY_URL"
-              target="_blank"
-              rel="noopener noreferrer"
-            >{{ tx(section.action, section.actionEn || section.action) }}</a>
+              :to="ENQUIRY_PATH"
+            >{{ tx(section.action, section.actionEn || section.action) }}</router-link>
             <router-link
-              v-else
+              v-else-if="section.action"
               class="hero-action"
               :class="{
                 'portal-section__action--centered':
@@ -611,6 +602,8 @@ type Card = {
   action?: string;
   actionEn?: string;
   actionHref?: string;
+  /** 整卡跳转的站内路由（无 action 的卡片整块可点击，与顶部菜单一一对应） */
+  link?: string;
   titleEn?: string;
   textEn?: string;
 };
@@ -669,12 +662,11 @@ const { lang } = useI18n();
 const tx = (zh: string, en: string) => (lang.value === "en" ? en : zh);
 
 /**
- * 外部咨询页（Enquiry Page）。
- * 「与我们合作 / Partner with Us」「提交咨询 / Send an Enquiry」这类转化按钮统一跳到这里，
- * 由该页面收集咨询者资料，便于后续跟进。其余按钮仍走站内路由。
+ * 站内「在线咨询」页。
+ * 「与我们合作 / Partner with Us」「提交咨询 / Send an Enquiry」这类转化按钮
+ * 全站统一跳到这里收集咨询者资料；其余按钮仍走站内路由。
  */
-const ENQUIRY_URL =
-  "https://cloud.hello.nus.edu.sg/ee-enquiry?acquisition_source_id=B2C_WEBFORM_CENTRAL_EE_SOCACE";
+const ENQUIRY_PATH = "/enquiry";
 const ENQUIRY_LABELS = ["与我们合作", "提交咨询", "partner with us", "send an enquiry"];
 const isEnquiry = (label?: string) =>
   !!label && ENQUIRY_LABELS.includes(label.trim().toLowerCase());
@@ -721,6 +713,7 @@ const pages: Record<string, Page> = {
             textEn: "Learn beyond the classroom.",
             icon: "◎",
             image: homeEducationMobility,
+            link: "/mobility",
           },
           {
             title: "MICE 与商务",
@@ -729,6 +722,7 @@ const pages: Record<string, Page> = {
             textEn: "Connect with industry and opportunity.",
             icon: "▦",
             image: mice01,
+            link: "/mice-business",
           },
           {
             title: "国际合作",
@@ -737,6 +731,7 @@ const pages: Record<string, Page> = {
             textEn: "Build meaningful connections across borders.",
             icon: "↗",
             image: intl01,
+            link: "/partnerships",
           },
         ],
         columns: 3,
@@ -752,6 +747,7 @@ const pages: Record<string, Page> = {
             textEn: "China beyond the classroom\nLearn. Experience. Explore China.",
             icon: "◎",
             image: homeContent05,
+            link: "/china-gateway",
           },
           {
             title: "中国及全球 → 新加坡",
@@ -761,6 +757,7 @@ const pages: Record<string, Page> = {
               "Singapore future explorers\nLearn. Experience. Discover Singapore.",
             icon: "◎",
             image: homeContent06,
+            link: "/contact",
           },
         ],
         columns: 2,
@@ -1567,6 +1564,7 @@ const pages: Record<string, Page> = {
     lead: "无论您正在寻找国际教育项目、学生交流、商务交流、MICE 服务，还是国际合作机会，我们都期待与您交流。",
     leadEn:
       "Whether you are looking for an international education programme, student exchange, business experience, MICE services or partnership opportunities, we would love to hear from you.",
+    // 本站「联系我们」页的「提交咨询 / 与我们合作」统一进入站内在线咨询页
     sections: [
       {
         title: "您想探索什么？",
@@ -1579,6 +1577,7 @@ const pages: Record<string, Page> = {
             textEn: "Student programmes, school exchange and immersive learning.",
             icon: "◇",
             iconImage: exploreEducation,
+            link: "/mobility",
           },
           {
             title: "MICE 与商务",
@@ -1587,6 +1586,7 @@ const pages: Record<string, Page> = {
             textEn: "Meetings, events, business delegations and industry visits.",
             icon: "▣",
             iconImage: exploreMice,
+            link: "/mice-business",
           },
           {
             title: "国际合作",
@@ -1596,6 +1596,7 @@ const pages: Record<string, Page> = {
               "Collaboration with schools, institutions, companies and organisations.",
             icon: "♧",
             iconImage: explorePartnership,
+            link: "/partnerships",
           },
           {
             title: "中国项目",
@@ -1604,6 +1605,7 @@ const pages: Record<string, Page> = {
             textEn: "Connect with China through our Chengdu platform.",
             icon: "▤",
             iconImage: exploreChina,
+            link: "/china-gateway",
           },
         ],
         columns: 4,
@@ -1710,6 +1712,7 @@ const isBrandHierarchy = (section: Section) =>
   key.value === "关于 APIMTC" && section.title === "我们的品牌架构";
 const key = computed(() => String(route.meta.titleZh || "首页"));
 const page = computed(() => pages[key.value] || pages.首页);
+
 const heroImages: Record<string, string> = {
   首页: homeHero,
   "关于 APIMTC": aboutHero,
@@ -1857,9 +1860,10 @@ const heroImage = computed(() => heroImages[key.value] || homeHero);
 .portal-hero h1 {
   margin: 0 0 16px;
   color: #fff;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: clamp(28px, 4.4vw, 56px);
   line-height: 1.2;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 .hero-lead {
@@ -1939,8 +1943,9 @@ const heroImage = computed(() => heroImages[key.value] || homeHero);
 .portal-heading h2 {
   margin: 0;
   color: var(--blue-900);
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: clamp(24px, 3vw, 34px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.16;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -2123,8 +2128,9 @@ const heroImage = computed(() => heroImages[key.value] || homeHero);
 .feature-panel__copy h3 {
   margin: 0 0 11px;
   color: var(--blue-900);
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: clamp(14px, 1.5vw, 20px);
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
 }
 .portal-section--tint .feature-panel__copy h3,
@@ -2434,8 +2440,9 @@ const heroImage = computed(() => heroImages[key.value] || homeHero);
 .portal-card h3 {
   margin: 0 0 8px;
   color: var(--blue-900);
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 15px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.35;
 }
 .portal-section--tint .portal-card h3 {
@@ -2478,6 +2485,38 @@ const heroImage = computed(() => heroImages[key.value] || homeHero);
 }
 .portal-card--image .portal-card__body {
   padding: 15px 16px 18px;
+}
+/* —— 整卡跳转 ——
+   「我们的业务」等区块的卡片本身即入口：铺一层绝对定位的透明 router-link 覆盖整张卡片，
+   卡片内部的文字/图片保持原样（不吃 <a> 的默认蓝色与下划线），悬停/聚焦反馈由卡片承担。 */
+.portal-card--link {
+  cursor: pointer;
+}
+.portal-card__link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  font-size: 0;
+  /* 让覆盖层不拦截卡片内可交互元素的悬停高亮，同时不影响整卡点击 */
+  background: transparent;
+}
+.portal-card__link:focus-visible {
+  outline: 3px solid var(--home-blue, #168fe5);
+  outline-offset: -3px;
+  border-radius: inherit;
+}
+.portal-card--link:hover {
+  transform: translateY(-4px);
+  border-color: var(--home-blue, #168fe5);
+  box-shadow: 0 12px 24px rgba(18, 59, 93, 0.12);
+}
+/* 若卡片既整卡可点、内部又有按钮/链接，内部元素要浮到覆盖层之上，避免点不到 */
+.portal-card--link .card-action {
+  position: relative;
+  z-index: 3;
 }
 .card-more {
   position: absolute;
@@ -3549,5 +3588,10 @@ const heroImage = computed(() => heroImages[key.value] || homeHero);
   .portal-page--home .portal-card:hover {
     transform: none;
   }
+  .portal-page--home .portal-card--image:hover img {
+    transform: none;
+  }
 }
+/* 全站动效（进场 / 视差 / 照片滚动收缩）统一由 src/assets/styles/motion.css
+   与 src/composables/usePageMotion.ts 提供，页面级不再单独维护。 */
 </style>

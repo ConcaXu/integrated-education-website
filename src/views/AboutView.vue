@@ -430,13 +430,9 @@
               {{ t('立足新加坡 · 连接全球', 'SINGAPORE-BASED · GLOBALLY CONNECTED') }}
             </p>
           </div>
-          <a
-            class="ab-cta"
-            :href="ENQUIRY_URL"
-            target="_blank"
-            rel="noopener noreferrer"
-            >{{ t('与我们合作', 'Partner with Us') }}</a
-          >
+          <router-link class="ab-cta" to="/enquiry">{{
+            t('与我们合作', 'Partner with Us')
+          }}</router-link>
         </div>
       </div>
     </section>
@@ -457,10 +453,6 @@ const { lang } = useI18n();
 const isEn = computed(() => lang.value === "en");
 const isZh = computed(() => lang.value !== "en");
 const t = (zh: string, en: string) => (isEn.value ? en : zh);
-
-/** 咨询页：与全站「与我们合作」按钮保持一致 */
-const ENQUIRY_URL =
-  "https://cloud.hello.nus.edu.sg/ee-enquiry?acquisition_source_id=B2C_WEBFORM_CENTRAL_EE_SOCACE";
 
 const markets = ["澳大利亚", "新西兰", "美国", "英国", "马来西亚", "中东"];
 
@@ -641,10 +633,11 @@ const highlights = computed(() => [
 }
 .ab-hero h1 {
   margin: 0 0 16px;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: clamp(38px, 6vw, 70px);
   line-height: 1.04;
   letter-spacing: -0.02em;
-  font-weight: 800;
+  font-weight: 600;
   color: #fff;
 }
 .ab-hero__tagline {
@@ -702,9 +695,10 @@ const highlights = computed(() => [
 .ab-head h2 {
   margin: 0;
   color: var(--navy);
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: clamp(25px, 3vw, 38px);
   line-height: 1.22;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .ab-head--light h2 {
@@ -782,11 +776,12 @@ const highlights = computed(() => [
   background: linear-gradient(90deg, var(--orange), var(--teal));
 }
 .ab-split__copy h3 {
+  font-family: 'Playfair Display', Georgia, serif;
   margin: 0 0 18px;
   color: var(--navy);
   font-size: clamp(21px, 2.3vw, 30px);
   line-height: 1.3;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 .ab-split__copy p {
@@ -826,10 +821,11 @@ const highlights = computed(() => [
   letter-spacing: 0.2em;
 }
 .ab-gateway h3 {
+  font-family: 'Playfair Display', Georgia, serif;
   margin: 0 0 10px;
   font-size: clamp(24px, 2.8vw, 34px);
   line-height: 1.25;
-  font-weight: 800;
+  font-weight: 600;
 }
 .ab-gateway__brand {
   margin: 0 0 20px;
@@ -881,10 +877,11 @@ const highlights = computed(() => [
   box-shadow: 0 12px 34px rgba(7, 59, 102, 0.06);
 }
 .ab-story__item h3 {
+  font-family: 'Playfair Display', Georgia, serif;
   margin: 0 0 16px;
   color: var(--navy);
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: 0.06em;
 }
 .ab-story__item p {
@@ -929,10 +926,11 @@ const highlights = computed(() => [
   letter-spacing: 0.18em;
 }
 .ab-card h3 {
+  font-family: 'Playfair Display', Georgia, serif;
   margin: 0 0 12px;
   color: var(--navy);
   font-size: 19px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.4;
 }
 .ab-card__text {
@@ -1133,11 +1131,12 @@ const highlights = computed(() => [
   content: "←";
 }
 .ab-way h3 {
+  font-family: 'Playfair Display', Georgia, serif;
   margin: 0 0 14px;
   padding-right: 30px;
   color: var(--navy);
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0.02em;
 }
@@ -1242,10 +1241,11 @@ const highlights = computed(() => [
   box-shadow: 0 14px 34px rgba(7, 59, 102, 0.06);
 }
 .ab-mission h3 {
+  font-family: 'Playfair Display', Georgia, serif;
   margin: 0 0 12px;
   color: var(--navy);
   font-size: clamp(20px, 2.2vw, 26px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 1.4;
 }
 .ab-mission p:last-child {

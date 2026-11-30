@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import type { ActivityType } from "@/apis/content";
+import { useAuth } from "@/composables/useAuth";
 
 const routes = [
   {
@@ -129,6 +130,16 @@ const routes = [
       titleEn: "Singapore Future Learning Series",
     },
   },
+  {
+    path: "/admin",
+    name: "Admin",
+    component: () => import("@/views/AdminView.vue"),
+    meta: {
+      titleZh: "管理后台",
+      titleEn: "Admin Console",
+      requiresAuth: true,
+    },
+  },
   { path: "/:pathMatch(.*)*", redirect: "/" },
 ];
 
@@ -142,5 +153,17 @@ const router = createRouter({
     return { top: 0 };
   },
 });
+
+/**
+ * 管理后台需要登录：未登录时拦回首页，并自动唤起登录弹窗，
+ * 登录成功后（pendingAdminRedirect）会直接进入 /admin。
+ */
+router.beforeEach((to) => {
+  if (!to.meta.requiresAuth) return true
+  const { isLoggedIn, openLogin } = useAuth()
+  if (isLoggedIn.value) return true
+  openLogin({ redirectToAdmin: true })
+  return { path: '/' }
+})
 
 export default router;

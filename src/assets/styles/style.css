@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+/* 字体在 index.html 中统一加载（DM Sans / Playfair Display / Inter / Noto Sans SC），
+   此处不再重复 @import，避免同一份字体被加载两次且阻塞样式表解析。 */
 
 :root {
   --ink: #171717;
@@ -61,6 +62,17 @@ textarea {
   justify-content: space-between
 }
 
+/* 导航 + 账号头像 + 移动端汉堡按钮的右侧容器。
+   放在一起是为了让头像在移动端紧贴汉堡按钮，而不是被 space-between 挤到中间。 */
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 20px;
+  flex: 1;
+  min-width: 0
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -103,15 +115,17 @@ textarea {
 }
 
 /* English labels are substantially longer than their Chinese counterparts.
-   Keep all desktop labels on one line while preserving breathing room. */
+   Keep all desktop labels on one line while preserving breathing room.
+   右侧新增账号头像后可用宽度减少约 80px，这里同步收紧 logo 与导航间距，
+   避免导航溢出压到 logo 上（溢出时 flex-end 会向左漫出）。 */
 .site-header--en .header-inner {
   gap: 24px
 }
 
 .site-header--en nav {
-  flex: 1;
-  justify-content: flex-end;
-  gap: clamp(12px, 1.2vw, 20px)
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: clamp(8px, 1vw, 14px)
 }
 
 .site-header--en nav a {
@@ -124,6 +138,48 @@ textarea {
 .site-header--en nav .header-cta {
   min-width: 94px;
   padding: 6px 12px;
+}
+
+@media (min-width: 1181px) {
+  .site-header--en .brand img {
+    width: 232px;
+  }
+}
+
+@media (min-width: 1181px) and (max-width: 1279px) {
+  .site-header--en .brand img {
+    width: 212px;
+  }
+
+  .site-header--en nav {
+    gap: 8px;
+  }
+}
+
+/* 英文标签更长：宽度不足 1180px 时与中文一样收进汉堡菜单，
+   否则 8 个英文导航项无法与 logo、头像共存于一行。 */
+@media (max-width: 1180px) {
+  .site-header--en nav {
+    display: none;
+    position: absolute;
+    top: 82px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-header--en nav.open {
+    display: flex;
+  }
+
+  .site-header--en .menu-toggle {
+    display: block;
+  }
 }
 
 @media (min-width: 901px) and (max-width: 1150px) {
@@ -605,6 +661,10 @@ textarea {
 
   .site-header--en nav a {
     font-size: 14px;
+  }
+
+  .header-bar {
+    gap: 12px;
   }
 
   .menu-toggle {

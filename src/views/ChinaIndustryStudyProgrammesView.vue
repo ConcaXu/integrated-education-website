@@ -89,7 +89,7 @@
           <figcaption>{{ image.alt }}</figcaption>
         </figure>
       </section>
-      <section class="programme-overview">
+      <section id="programme-menu" class="programme-overview">
         <div class="industry-shell">
           <div class="section-heading">
             <div>
@@ -370,6 +370,8 @@
             </template>
           </section>
           <p class="programme-note">{{ programme.note }}</p>
+          <!-- 每个内容版本底部：回到「三大产业考察项目」菜单 -->
+          <BackToTopButton target="programme-menu" />
         </div>
       </article>
     </main>
@@ -390,6 +392,7 @@ import {
   Van,
 } from "@element-plus/icons-vue";
 import { useI18n } from "@/composables/useI18n";
+import BackToTopButton from "@/components/BackToTopButton.vue";
 import executiveIndustryStudy from "@/assets/chineseIndustryInspectionProject-images/高管产业参访.png";
 import technologyBenchmarking from "@/assets/chineseIndustryInspectionProject-images/技术标杆学习.png";
 import businessExchange from "@/assets/chineseIndustryInspectionProject-images/商务交流.png";

@@ -250,12 +250,8 @@
             <p>{{ isEn ? group.experienceEn : group.experienceZh }}</p>
           </div>
         </div>
-        <div class="sfls-back">
-          <button type="button" class="back-to-menu" @click="backToMenu">
-            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
-            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
-          </button>
-        </div>
+        <!-- 模块底部「返回顶部」：回到页首的三大项目菜单 -->
+        <BackToTopButton target="programme-menu" />
       </div>
     </article>
 
@@ -290,12 +286,8 @@
         <figure class="sfls-real__visual">
           <img :src="realImage" alt="" loading="lazy" />
         </figure>
-        <div class="sfls-back">
-          <button type="button" class="back-to-menu" @click="backToMenu">
-            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
-            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
-          </button>
-        </div>
+        <!-- 模块底部「返回顶部」：回到页首的三大项目菜单 -->
+        <BackToTopButton target="programme-menu" />
       </div>
     </section>
 
@@ -318,12 +310,8 @@
             <p class="sfls-journey__path">{{ isEn ? step.pathEn : step.pathZh }}</p>
           </li>
         </ol>
-        <div class="sfls-back">
-          <button type="button" class="back-to-menu" @click="backToMenu">
-            <span class="back-to-menu__arrow" aria-hidden="true">↑</span>
-            <span>{{ isEn ? "Back to Top Page" : "返回顶部" }}</span>
-          </button>
-        </div>
+        <!-- 模块底部「返回顶部」：回到页首的三大项目菜单 -->
+        <BackToTopButton target="programme-menu" />
       </div>
     </section>
 
@@ -355,6 +343,8 @@
               : "国际及海外学校教育体验项目"
           }}</span>
         </p>
+        <!-- 模块底部「返回顶部」：回到页首的三大项目菜单 -->
+        <BackToTopButton target="programme-menu" />
       </div>
     </section>
   </div>
@@ -363,6 +353,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "@/composables/useI18n";
+import BackToTopButton from "@/components/BackToTopButton.vue";
 import heroImage from "@/assets/sfls-images/hero-singapore.webp";
 import introImage01 from "@/assets/sfls-images/intro-exploration.webp";
 import introImage02 from "@/assets/sfls-images/intro-stem-hands.webp";
@@ -528,13 +519,7 @@ const programmeLinks = {
   high: ageGroups.find((group) => group.key === "high")?.link ?? "/",
 };
 
-/** 回到页首「三大项目 · 针对不同年龄」菜单表 */
-const backToMenu = () => {
-  const menu = document.getElementById("programme-menu");
-  if (!menu) return;
-  menu.scrollIntoView({ behavior: "smooth", block: "start" });
-  window.history.replaceState(null, "", "#programme-menu");
-};
+/** 回到页首「三大项目 · 针对不同年龄」菜单表由 @/components/BackToTopButton.vue 统一承载 */
 
 const realSingapore = [
   {
@@ -616,9 +601,10 @@ const learningJourney = [
   --sfls-lime: #d8f56a;
   --sfls-radius: 20px;
   --sfls-shadow: 0 18px 44px rgba(11, 62, 52, 0.10);
-  --sfls-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
-    "Helvetica Neue", "Microsoft YaHei", sans-serif;
-  --sfls-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  /* 字体与全站保持一致：正文 DM Sans、标题 Playfair Display（不再使用系统字体/等宽字体） */
+  --sfls-font: "DM Sans", Arial, sans-serif;
+  --sfls-serif: "Playfair Display", Georgia, serif;
+  --sfls-mono: "DM Sans", Arial, sans-serif;
 
   background: var(--sfls-paper);
   color: var(--sfls-ink);
@@ -660,8 +646,8 @@ const learningJourney = [
 
 .sfls-h2,
 .sfls-display {
-  font-family: var(--sfls-font);
-  font-weight: 800;
+  font-family: var(--sfls-serif);
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.08;
   color: var(--sfls-ink);
@@ -710,8 +696,9 @@ const learningJourney = [
   margin: 0 0 20px;
 }
 .sfls-hero h1 {
+  font-family: var(--sfls-serif);
   font-size: clamp(27px, 2.9vw, 42px);
-  font-weight: 800;
+  font-weight: 600;
   line-height: 0.98;
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -1024,46 +1011,7 @@ const learningJourney = [
 }
 
 /* ---------- Back to top page ---------- */
-.sfls-back {
-  display: flex;
-  justify-content: center;
-  margin-top: clamp(28px, 4vw, 44px);
-}
-.back-to-menu {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 13px 28px;
-  border: none;
-  border-radius: 999px;
-  background: #ed6d32;
-  color: #fff;
-  font-family: var(--sfls-font);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-  cursor: pointer;
-  box-shadow: 0 12px 26px rgba(237, 109, 50, 0.32);
-  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
-}
-.back-to-menu:hover {
-  background: #c84f1d;
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px rgba(200, 79, 29, 0.34);
-}
-.back-to-menu:active {
-  transform: translateY(0);
-}
-.back-to-menu:focus-visible {
-  outline: 3px solid rgba(237, 109, 50, 0.45);
-  outline-offset: 3px;
-}
-.back-to-menu__arrow {
-  font-size: 16px;
-  line-height: 1;
-}
+/* 按钮样式见 @/components/BackToTopButton.vue（scoped 无法跨组件生效，故随组件走） */
 
 /* ---------- Age groups ---------- */
 .sfls-group {
@@ -1102,8 +1050,9 @@ const learningJourney = [
   margin: 0 0 16px;
 }
 .sfls-group__header h2 {
+  font-family: var(--sfls-serif);
   font-size: clamp(18px, 2.4vw, 34px); /* 最长 EN "SINGAPORE FUTURE EXPLORERS" ≈ 16.1em，左列 ~551px */
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.04em;
   line-height: 1;
   white-space: nowrap;
@@ -1231,9 +1180,9 @@ const learningJourney = [
   box-shadow: 0 16px 40px rgba(2, 18, 14, 0.28);
 }
 .sfls-group__experience h3 {
-  font-family: var(--sfls-mono);
+  font-family: var(--sfls-serif);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   margin: 0 0 10px;
@@ -1289,8 +1238,9 @@ const learningJourney = [
   box-shadow: 0 24px 52px rgba(11, 62, 52, 0.16);
 }
 .sfls-real__cell h3 {
+  font-family: var(--sfls-serif);
   font-size: 17px;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--sfls-ink);
   margin: 0 0 10px;
 }
@@ -1411,8 +1361,9 @@ const learningJourney = [
   gap: 22px;
 }
 .sfls-close__inner h2 {
+  font-family: var(--sfls-serif);
   font-size: clamp(13px, 2.4vw, 34px); /* EN 41 字符 ≈ 24em（含字距），max-width 880px 内一行 */
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1.1;
   white-space: nowrap;
@@ -1482,13 +1433,6 @@ const learningJourney = [
 @media (max-width: 720px) {
   .sfls-shell {
     padding: 0 5vw;
-  }
-  .sfls-back {
-    margin-top: 24px;
-  }
-  .back-to-menu {
-    width: 100%;
-    padding: 14px 20px;
   }
   .sfls-hero__actions {
     margin-top: 22px;

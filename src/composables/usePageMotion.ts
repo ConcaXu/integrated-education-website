@@ -343,6 +343,8 @@ export function usePageMotion() {
   const run = async () => {
     clear();
     if (reducedMotion()) return;
+    // 后台登录 / 后台首页是独立布局，不参与全站进场动效（避免遮挡表单与首屏内容）
+    if (route.meta.layout === "bare") return;
 
     await nextTick();
 

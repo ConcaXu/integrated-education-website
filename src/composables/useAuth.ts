@@ -1,123 +1,207 @@
 import { computed, ref } from 'vue'
+import { clearToken, getToken, setToken } from '@/apis/http'
+import {
+  fetchUserInfo,
+  loginApi,
+  type SysUser,
+  type UserInfoResponse,
+} from '@/apis/auth'
 
 /**
- * 站点登录态（前台演示用）
+ * 后台登录态（真实接口版）。
  *
- * 说明：
- * - 目前后端没有开放登录接口，这里用「本地校验 + localStorage 持久化」的方式做出完整的
- *   登录 / 退出 / 路由守卫体验。后续接入真实接口时，只需把 login() 内部替换成
- *   axios 调用（保持返回值结构 { ok, message } 不变），界面层无需改动。
- * - 状态放在模块作用域，useAuth() 在任意组件里调用都共享同一份登录态。
+ * - token 存在 localStorage（key 见 apis/http.ts 的 TOKEN_KEY），刷新页面后用 token 重新拉 /getInfo；
+ * - 用户信息、角色、权限标识只放内存，不落盘，避免权限被本地篡改后误显示；
+ * - 状态在模块作用域，任意组件调用 useAuth() 共享同一份登录态。
+ *
+ * 注意：后台入口不再暴露在站点导航里，管理员通过直接访问 /admin 进入。
  */
 
 export interface AuthUser {
-  account: string
-  displayName: string
-  role: 'admin'
+  userId: number
+  userName: string
+  nickName: string
+  avatar: string
+  email: string
+  phone: string
+  deptName: string
+  roles: string[]
+  roleNames: string[]
+  permissions: string[]
+  isAdmin: boolean
+  loginIp: string
+  loginDate: string
+  /** 本次会话拿到用户信息的时间戳（用于展示） */
   loginAt: number
 }
-
-const STORAGE_KEY = 'apimtc-admin-auth'
-
-/** 演示账号（接入真实接口后可整体删除） */
-const DEMO_ACCOUNTS = [
-  { account: 'admin', password: 'apimtc2026', displayName: 'APIMTC Admin' },
-]
-
-function readStoredUser(): AuthUser | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as AuthUser
-    if (!parsed || typeof parsed.account !== 'string') return null
-    return parsed
-  } catch {
-    return null
-  }
-}
-
-/** 当前登录用户 */
-const user = ref<AuthUser | null>(readStoredUser())
-/** 登录弹窗显隐（由 App.vue 全局渲染，任意位置都能唤起） */
-const loginOpen = ref(false)
-/** 登录成功后是否自动跳转管理后台 */
-const pendingAdminRedirect = ref(false)
 
 export interface LoginResult {
   ok: boolean
   message?: string
+  code?: number
 }
 
-export function useAuth() {
-  const isLoggedIn = computed(() => !!user.value)
+const token = ref(getToken())
+const user = ref<AuthUser | null>(null)
+/** 正在拉取 /getInfo，登录页与守卫据此展示 loading */
+const profileLoading = ref(false)
 
-  /**
-   * 登录。演示阶段做本地校验，模拟一次请求延迟。
-   * 接入真实接口时替换为：
-   *   const { data } = await http.post('/prod-api/auth/login', { account, password })
-   *   user.value = data.data
-   */
-  async function login(account: string, password: string): Promise<LoginResult> {
-    await new Promise((resolve) => setTimeout(resolve, 600))
+let profileTask: Promise<AuthUser | null> | null = null
 
-    const matched = DEMO_ACCOUNTS.find(
-      (item) =>
-        item.account.toLowerCase() === account.trim().toLowerCase() &&
-        item.password === password,
-    )
+/**
+ * 后端初始化数据自带的服务商品牌词（默认管理员昵称、默认部门/角色名）。
+ * 这些字符串会直接渲染到后台界面，本站一律不展示，改用账号名等自有信息兜底。
+ */
+const VENDOR_BRAND = /若依|ruoyi/i
 
-    if (!matched) {
-      return { ok: false, message: '账号或密码不正确 / Incorrect account or password' }
+function stripVendorBrand(value: unknown): string {
+  const text = String(value ?? '').trim()
+  if (!text || VENDOR_BRAND.test(text)) return ''
+  return text
+}
+
+function mapUser(payload: UserInfoResponse): AuthUser {
+  const info: SysUser = payload.user || ({} as SysUser)
+  const roleList = Array.isArray(info.roles) ? info.roles : []
+  const userName = String(info.userName ?? '')
+  return {
+    userId: Number(info.userId ?? 0),
+    userName,
+    // 昵称为空或是服务商默认昵称时留空，展示层回退到登录账号
+    nickName: stripVendorBrand(info.nickName),
+    avatar: String(info.avatar ?? ''),
+    email: String(info.email ?? ''),
+    phone: String(info.phonenumber ?? ''),
+    deptName: stripVendorBrand(info.dept?.deptName),
+    roles: Array.isArray(payload.roles) ? payload.roles : roleList.map((r) => r.roleKey),
+    roleNames: roleList.map((r) => stripVendorBrand(r.roleName)).filter(Boolean),
+    permissions: Array.isArray(payload.permissions) ? payload.permissions : [],
+    isAdmin: Boolean(info.admin) || (payload.roles || []).includes('admin'),
+    loginIp: String(info.loginIp ?? ''),
+    loginDate: String(info.loginDate ?? ''),
+    loginAt: Date.now(),
+  }
+}
+
+/** 清空登录态（退出登录、token 失效时调用） */
+function resetAuth() {
+  clearToken()
+  token.value = ''
+  user.value = null
+  profileTask = null
+  profileLoading.value = false
+}
+
+/**
+ * 拉取当前用户信息（带并发合并，短时间内多次调用只发一次请求）。
+ * @param force 强制重新拉取（改权限、改资料后可用）
+ */
+async function loadProfile(force = false): Promise<AuthUser | null> {
+  if (!token.value) return null
+  if (user.value && !force) return user.value
+  if (profileTask) return profileTask
+
+  profileLoading.value = true
+  profileTask = fetchUserInfo()
+    .then((res) => {
+      const mapped = mapUser(res)
+      user.value = mapped
+      return mapped
+    })
+    .catch((error: unknown) => {
+      // 401 时 http 层已清 token，这里同步内存态
+      if ((error as { code?: number })?.code === 401) resetAuth()
+      throw error
+    })
+    .finally(() => {
+      profileLoading.value = false
+      profileTask = null
+    })
+
+  return profileTask
+}
+
+/** 守卫用：有 token 且能拿到用户信息才算已登录 */
+async function ensureAuth(): Promise<boolean> {
+  if (!token.value) return false
+  if (user.value) return true
+  try {
+    await loadProfile()
+    return !!user.value
+  } catch {
+    return false
+  }
+}
+
+/**
+ * 登录：先校验验证码由后端完成，成功后立刻用 token 拉一次用户信息。
+ * 返回 { ok, message } 供页面展示，不抛异常。
+ */
+async function login(
+  username: string,
+  password: string,
+  code = '',
+  uuid = '',
+): Promise<LoginResult> {
+  try {
+    const res = await loginApi({ username, password, code, uuid })
+    const nextToken = res.token || ''
+    if (!nextToken) {
+      return { ok: false, message: res.msg || '登录失败，请稍后重试' }
     }
 
-    user.value = {
-      account: matched.account,
-      displayName: matched.displayName,
-      role: 'admin',
-      loginAt: Date.now(),
-    }
+    setToken(nextToken)
+    token.value = nextToken
 
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(user.value))
-    } catch {
-      /* 隐私模式下写入失败不影响本次会话 */
+      await loadProfile(true)
+    } catch (error) {
+      resetAuth()
+      return {
+        ok: false,
+        message: (error as Error)?.message || '获取用户信息失败，请重新登录',
+      }
     }
 
     return { ok: true }
-  }
-
-  function logout() {
-    user.value = null
-    try {
-      window.localStorage.removeItem(STORAGE_KEY)
-    } catch {
-      /* ignore */
+  } catch (error) {
+    return {
+      ok: false,
+      message: (error as Error)?.message || '登录失败，请稍后重试',
+      code: (error as { code?: number })?.code,
     }
   }
+}
 
-  /**
-   * 打开登录弹窗
-   * @param options.redirectToAdmin 登录成功后直接进入管理后台
-   */
-  function openLogin(options?: { redirectToAdmin?: boolean }) {
-    pendingAdminRedirect.value = !!options?.redirectToAdmin
-    loginOpen.value = true
+/** 退出登录：后端无接口，清本地 token 即可 */
+function logout() {
+  resetAuth()
+}
+
+export function useAuth() {
+  const isLoggedIn = computed(() => !!token.value)
+
+  /** 权限判断：超管 *:*:* 放行 */
+  function hasPermission(permission: string): boolean {
+    const list = user.value?.permissions ?? []
+    return list.includes('*:*:*') || list.includes(permission)
   }
 
-  function closeLogin() {
-    loginOpen.value = false
-    pendingAdminRedirect.value = false
+  function hasRole(roleKey: string): boolean {
+    return (user.value?.roles ?? []).includes(roleKey)
   }
 
   return {
+    token,
     user,
     isLoggedIn,
-    loginOpen,
-    pendingAdminRedirect,
+    profileLoading,
     login,
     logout,
-    openLogin,
-    closeLogin,
+    resetAuth,
+    loadProfile,
+    ensureAuth,
+    hasPermission,
+    hasRole,
   }
 }

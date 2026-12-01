@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { getToken } from './http'
 
 const http = axios.create({
   timeout: 15000,
@@ -6,7 +7,8 @@ const http = axios.create({
 })
 
 http.interceptors.request.use((config) => {
-  const token = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null
+  // 活动列表/详情是匿名接口，带上后台 token 也无害，统一用同一个存储键避免混淆
+  const token = getToken()
   if (token) config.headers.Authorization = token.startsWith('Bearer ') ? token : `Bearer ${token}`
   return config
 })

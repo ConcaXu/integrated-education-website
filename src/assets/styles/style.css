@@ -62,8 +62,7 @@ textarea {
   justify-content: space-between
 }
 
-/* 导航 + 账号头像 + 移动端汉堡按钮的右侧容器。
-   放在一起是为了让头像在移动端紧贴汉堡按钮，而不是被 space-between 挤到中间。 */
+/* 导航 + 移动端汉堡按钮的右侧容器。 */
 .header-bar {
   display: flex;
   align-items: center;
@@ -116,8 +115,8 @@ textarea {
 
 /* English labels are substantially longer than their Chinese counterparts.
    Keep all desktop labels on one line while preserving breathing room.
-   右侧新增账号头像后可用宽度减少约 80px，这里同步收紧 logo 与导航间距，
-   避免导航溢出压到 logo 上（溢出时 flex-end 会向左漫出）。 */
+   导航右侧不再有账号头像入口（后台改为直接输入 /admin 访问），
+   这里保留收紧规则，避免窄屏下导航溢出压到 logo 上（溢出时 flex-end 会向左漫出）。 */
 .site-header--en .header-inner {
   gap: 24px
 }
@@ -157,7 +156,7 @@ textarea {
 }
 
 /* 英文标签更长：宽度不足 1180px 时与中文一样收进汉堡菜单，
-   否则 8 个英文导航项无法与 logo、头像共存于一行。 */
+   否则 8 个英文导航项无法与 logo 共存于一行。 */
 @media (max-width: 1180px) {
   .site-header--en nav {
     display: none;

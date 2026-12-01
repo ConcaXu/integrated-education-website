@@ -1,20 +1,24 @@
 <template>
   <div>
-    <AppHeader />
+    <AppHeader v-if="!isBareLayout" />
     <main>
       <router-view></router-view>
     </main>
-    <AppFooter />
-    <!-- 登录弹窗全局挂载：任意位置调用 useAuth().openLogin() 都能唤起 -->
-    <LoginModal />
+    <AppFooter v-if="!isBareLayout" />
   </div>
 </template>
 
 <script lang="ts" setup>
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
 import AppHeader from '@/components/AppHeader.vue'
 import AppFooter from '@/components/AppFooter.vue'
-import LoginModal from '@/components/LoginModal.vue'
 import { usePageMotion } from '@/composables/usePageMotion'
+
+const route = useRoute()
+
+/** 后台登录 / 后台首页使用独立布局，不渲染站点 header、footer */
+const isBareLayout = computed(() => route.meta.layout === 'bare')
 
 // 全站动效：挂在根组件上跑一次，路由切换后自动重扫，各页面无需单独接入
 usePageMotion()

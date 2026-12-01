@@ -29,8 +29,7 @@
             {{ lang === "zh-CN" ? "EN" : "中" }}
           </button>
         </nav>
-        <!-- 右侧账号头像 + 登录/管理后台/退出登录 -->
-        <AccountMenu />
+        <!-- 后台入口不在此暴露：管理员直接输入 /admin 访问 -->
         <button class="menu-toggle" @click="open = !open">☰</button>
       </div>
     </div>
@@ -39,7 +38,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useI18n } from "@/composables/useI18n";
-import AccountMenu from "@/components/AccountMenu.vue";
 import siteLogo from "@/assets/images/logo.webp";
 const { lang, toggleLang } = useI18n();
 const open = ref(false);
